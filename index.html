@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-release="86e9086524a41a07503f480c022f54dad069cd60" lang="en">
+<html data-release="ae48b54e72fd75a67cadb6ab6e658398000eddd0" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./game.webmanifest?v=86e9086524a41a07503f480c022f54dad069cd60">
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/art/icon-32.png?v=86e9086524a41a07503f480c022f54dad069cd60">
-  <link rel="apple-touch-icon" href="./assets/art/icon-192.png?v=86e9086524a41a07503f480c022f54dad069cd60">
-  <link rel="preload" href="./assets/art/skyline.webp?v=86e9086524a41a07503f480c022f54dad069cd60" as="image" media="(aspect-ratio > 3/4)">
-  <link rel="preload" href="./assets/art/portrait.webp?v=86e9086524a41a07503f480c022f54dad069cd60" as="image" media="(max-aspect-ratio: 3/4)">
-  <link rel="preload" href="./assets/fonts/rubik-cyrillic-wght-normal.woff2?v=86e9086524a41a07503f480c022f54dad069cd60" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=86e9086524a41a07503f480c022f54dad069cd60">
-  <link rel="stylesheet" href="machine.css?v=86e9086524a41a07503f480c022f54dad069cd60">
+  <link rel="manifest" href="./game.webmanifest?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/art/icon-32.png?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0">
+  <link rel="apple-touch-icon" href="./assets/art/icon-192.png?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0">
+  <link rel="preload" href="./assets/art/skyline.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" as="image" media="(aspect-ratio > 3/4)">
+  <link rel="preload" href="./assets/art/portrait.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" as="image" media="(max-aspect-ratio: 3/4)">
+  <link rel="preload" href="./assets/fonts/rubik-cyrillic-wght-normal.woff2?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0">
+  <link rel="stylesheet" href="machine.css?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0">
   <title>Slop Beat</title>
 </head>
 <body>
@@ -40,25 +40,10 @@
   <symbol id="note" viewBox="0 0 58 72"><path d="M23 47V3c14 7 28 10 30 27-8-7-16-7-20-8v32C34 68 9 74 4 62c-4-11 11-18 19-15Z"/></symbol>
   <symbol id="pair" viewBox="0 0 76 75"><path d="M17 49V13L72 3v47C69 64 46 64 47 53c1-8 11-11 16-10V21l-36 7v28C24 75 1 75 2 62c0-8 9-12 15-13Z"/></symbol>
   <symbol id="star" viewBox="0 0 50 50"><path d="M26 0Q28 21 50 25Q28 28 24 50Q21 28 0 25Q22 22 26 0Z"/></symbol>
-  <symbol id="slots" viewBox="0 0 64 58">
-    <g stroke="#100932" stroke-width="3" stroke-linejoin="round">
-      <path d="M48 39h10V16" stroke="#100932" stroke-width="8"/>
-      <path d="M48 39h10V16" stroke="#fff" stroke-width="3"/>
-      <circle cx="57" cy="12" r="6" fill="#ff3a66"/>
-      <path d="M6 18Q6 2 27 2t21 16" fill="#ffb004"/>
-      <rect x="3" y="13" width="48" height="38" rx="6" fill="#7955ed"/>
-      <rect x="8" y="19" width="38" height="20" rx="3" fill="#fff9d9"/>
-      <path d="M21 20v18m12-18v18" stroke-width="2"/>
-      <path d="M7 44h40q5 0 5 5v6H2v-6q0-5 5-5Z" fill="#ffb004"/>
-      <path d="M21 50h12" stroke-width="4"/>
-    </g>
-    <path d="M14 23l5 6-5 6-4-6zm13 0 4 6-4 6-4-6zm13 0 4 6-4 6-5-6Z" stroke="none" fill="#ff1260"/>
-    <path d="M13 9h4m8-2h4m8 2h4M55 10l1-1" stroke="#fff" stroke-width="3"/>
-  </symbol>
 </svg>
 <main id="app">
-  <img class="backdrop wide" src="./assets/art/skyline.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="">
-  <img class="backdrop tall" src="./assets/art/portrait.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="">
+  <img class="backdrop wide" src="./assets/art/skyline.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="">
+  <img class="backdrop tall" src="./assets/art/portrait.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="">
   <div id="menu" hidden>
     <header class="toolbar">
       <div class="record"><svg aria-hidden="true"><use href="#cup"/></svg><div><span data-text="best"></span><strong id="record">0</strong></div></div>
@@ -69,7 +54,7 @@
       </div>
     </header>
     <section class="cover" aria-label="Slop Beat">
-      <h1><img class="logo" src="./assets/art/logo.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="Slop Beat" draggable="false"></h1>
+      <h1><img class="logo" src="./assets/art/logo.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="Slop Beat" draggable="false"></h1>
       <div class="cast" aria-hidden="true">
         <div class="pop"></div>
         <div class="pop dots"></div>
@@ -81,18 +66,13 @@
         <svg class="shine b"><use href="#star"/></svg>
         <svg class="shine c"><use href="#star"/></svg>
         <svg class="shine d"><use href="#star"/></svg>
-        <img class="villain octo" src="./assets/art/octo.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="" draggable="false">
-        <img class="villain fish" src="./assets/art/fish.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="" draggable="false">
-        <img class="villain cat" src="./assets/art/banana.webp?v=86e9086524a41a07503f480c022f54dad069cd60" alt="" draggable="false">
+        <img class="villain octo" src="./assets/art/octo.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="" draggable="false">
+        <img class="villain fish" src="./assets/art/fish.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="" draggable="false">
+        <img class="villain cat" src="./assets/art/banana.webp?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0" alt="" draggable="false">
       </div>
       <div class="menu-actions">
         <button id="playBtn" class="primary"><svg><use href="#play"/></svg><span data-text="play"></span></button>
-        <div class="row machine-row">
-          <button class="machine-button" id="machineBtn" aria-haspopup="dialog">
-            <svg aria-hidden="true"><use href="#slots"/></svg><span data-text="machine"></span><b></b>
-          </button>
-          <button class="minor" id="musicBtn" data-label="music" aria-haspopup="dialog" hidden><svg><use href="#pair"/></svg></button>
-        </div>
+        <button class="minor" id="musicBtn" data-label="music" aria-haspopup="dialog" hidden><svg><use href="#pair"/></svg><span></span></button>
         <div class="row">
           <button class="minor" id="levelBtn" data-label="difficulty" aria-haspopup="dialog"><i class="bars"><i></i><i></i><i></i></i><span id="difficulty"></span></button>
           <button class="minor" id="galleryBtn" hidden><svg><use href="#book"/></svg><span data-text="gallery"></span></button>
@@ -122,6 +102,6 @@
   </dialog>
   <div role="status" id="notice" hidden></div>
 </main>
-<script type="module" src="launch.js?v=86e9086524a41a07503f480c022f54dad069cd60"></script>
+<script type="module" src="launch.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0"></script>
 </body>
 </html>

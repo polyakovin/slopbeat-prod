@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { makeChart, Round } from './rhythm.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { songs } from './songs.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { inventory, recordDefeat, recordsFor } from './rewards.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { openMachine, disc } from './machine.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { cast, loadCast, sprite } from './cast.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { loadWeapons } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { languages, selectLanguage } from './i18n.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { AudioPlayer } from './audio.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { Slime } from './slime.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { Field, scaleCanvas } from './field.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { asset } from './assets.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { makeChart, Round } from './rhythm.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { songs } from './songs.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { inventory, recordsFor, spin } from './rewards.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { openMachine, disc } from './machine.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { cast, loadCast, sprite } from './cast.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { loadWeapons } from './weapons.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { languages, selectLanguage } from './i18n.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { AudioPlayer } from './audio.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { Slime } from './slime.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { Field, scaleCanvas } from './field.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -60,16 +60,13 @@ function applyLanguage() {
 }
 
 function updateMenu() {
-  const { available, spins, song } = inventory(saved);
+  const { available, song } = inventory(saved);
   $('#levelBtn').dataset.level = saved.difficulty;
   $('#difficulty').textContent = t.levels[saved.difficulty][0];
   $('#record').textContent = format(recordsFor(saved, song)[saved.difficulty] || 0);
   $('#galleryBtn').hidden = !cast.some(m => saved.kills[m.id] > 0);
-  $('#machineBtn b').textContent = format(spins);
-  $('#machineBtn b').hidden = !spins;
-  $('#machineBtn b').setAttribute('aria-label', t.spins + ' ' + format(spins));
   $('#musicBtn').hidden = available.music.length < 2;
-  $('#musicBtn').title = songs[song].name;
+  $('#musicBtn span').textContent = songs[song].name;
   $('#musicBtn').setAttribute('aria-label', t.music + ' · ' + songs[song].name);
   audio.selectMusic(songs[song].file);
   for (const button of $$('.sound')) {
@@ -159,15 +156,6 @@ $('#musicBtn').onclick = () => {
     };
   }
 };
-
-function machine() {
-  if (state === 'finished') home();
-  openMachine({ saved, t, format, audio, show, start, onPrize() {
-    save();
-    updateMenu();
-  } });
-}
-$('#machineBtn').onclick = machine;
 
 $('#helpBtn').onclick = () => {
   show(t.help, `
@@ -260,7 +248,7 @@ function judgement(event) {
   if (event.defeated) {
     const id = cast[event.target.monster].id;
     if (!saved.kills[id]) unlocked++;
-    recordDefeat(saved, id);
+    saved.kills[id] = (saved.kills[id] || 0) + 1;
     save();
   }
   updateHud();
@@ -341,6 +329,7 @@ function pause() {
   if (state !== 'playing') return;
   currentTime = audio.time();
   round.update(currentTime);
+  if (currentTime >= audio.duration) return finish();
   // Give the player another run-up to any outstanding note, including a held one.
   offset = Math.max(0, Math.min(currentTime, round.suspend()) - 1.5);
   stop();
@@ -364,19 +353,26 @@ window.addEventListener('resize', () => {
   if (state === 'playing') field.resize();
 });
 
-function finish() {
+async function finish() {
+  if (state !== 'playing') return;
+  state = 'reward';
   stop();
-  state = 'finished';
-  const { song, spins } = inventory(saved);
-  const records = recordsFor(saved, song);
+  // A music prize selects the next song. Credit the round to the one just played.
+  const records = recordsFor(saved, inventory(saved).song);
   const record = round.score > (records[saved.difficulty] || 0);
-  if (record) {
-    records[saved.difficulty] = round.score;
-    save();
+  if (record) records[saved.difficulty] = round.score;
+  const prize = spin(saved);
+  if (record || prize) save();
+  if (prize) {
+    if (prize.category === 'music') audio.selectMusic(songs[prize.id].file);
+    await openMachine({ saved, prize, t, format, audio, show });
   }
+  state = 'finished';
   const stat = (title, value) => `<div><b>${value}</b>${title}</div>`;
-  show(record ? t.newBest : t.results, `
+  const title = record ? t.newBest : t.results;
+  const summary = `
     <div class="results">
+      ${prize ? '<b class="result-title">' + title + '</b>' : ''}
       <strong class="total">${format(round.score)}</strong>
       <span>${unlocked ? t.gallery + ' +' + format(unlocked) : t.score}</span>
       <div class="stats">
@@ -386,14 +382,16 @@ function finish() {
       </div>
     </div>
     <button class="primary" id="againBtn">${icon('retry')}${t.again}</button>
-    <button class="machine-button" id="resultMachine">${icon('slots')}${t.machine}
-      ${spins ? '<b>' + format(spins) + '</b>' : ''}
-    </button>
     <div class="row"><button class="minor" id="homeBtn">${icon('home')}${t.menu}</button>
       ${cast.some(m => saved.kills[m.id]) ? '<button class="minor" id="collection">' + icon('book') + t.gallery + '</button>' : ''}
-    </div>`);
+    </div>`;
+  if (prize) {
+    $('#contents').insertAdjacentHTML('beforeend', `<section class="summary">${summary}</section>`);
+    $('#againBtn').focus({ preventScroll: true });
+  } else {
+    show(title, summary);
+  }
   $('#againBtn').onclick = start;
-  $('#resultMachine').onclick = machine;
   $('#homeBtn').onclick = home;
   if ($('#collection')) $('#collection').onclick = () => { home(); openGallery(); };
 }

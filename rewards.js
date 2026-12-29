@@ -1,6 +1,6 @@
-import { cast } from './cast.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { weapons } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
-import { songs } from './songs.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { cast } from './cast.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { weapons } from './weapons.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
+import { songs } from './songs.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
 
 export const catalog = {
   creatures: cast.map(m => m.id),
@@ -8,7 +8,6 @@ export const catalog = {
   music: Object.keys(songs),
 };
 const starters = ['banana', 'octo', 'fish', 'hammer', 'chainsaw', 'hityao'];
-export const killsPerSpin = 10;
 
 export function inventory(saved) {
   const machine = saved.machine;
@@ -24,32 +23,18 @@ export function inventory(saved) {
     locked[category] = ids.filter(id => !owned.has(id));
     remaining += locked[category].length;
   }
-  const spins = Number.isSafeInteger(machine?.spins) ? Math.max(0, machine.spins) : 1;
-  const kills = Number.isSafeInteger(machine?.kills) && machine.kills >= 0 ? machine.kills % killsPerSpin : 0;
   const song = available.music.includes(saved.song) ? saved.song : 'hityao';
-  return { available, locked, song, remaining, kills, spins: Math.min(remaining, spins) };
-}
-
-export function recordDefeat(saved, id) {
-  saved.kills[id] = (saved.kills[id] || 0) + 1;
-  const { spins, kills, remaining } = inventory(saved);
-  if (spins >= remaining) return;
-  const earned = kills + 1 === killsPerSpin;
-  saved.machine = {
-    ...saved.machine,
-    kills: earned ? 0 : kills + 1,
-    spins: earned ? spins + 1 : spins,
-  };
+  return { available, locked, song, remaining };
 }
 
 export function spin(saved, random = Math.random) {
-  const { locked, spins, kills } = inventory(saved);
-  if (!spins) return null;
+  const { locked, remaining } = inventory(saved);
+  if (!remaining) return null;
   const pick = items => items[Math.floor(random() * items.length)];
   const category = pick(Object.keys(locked).filter(key => locked[key].length));
   const id = pick(locked[category]);
   const prizes = Array.isArray(saved.machine?.prizes) ? saved.machine.prizes : [];
-  saved.machine = { prizes: [...prizes, id], spins: spins - 1, kills };
+  saved.machine = { prizes: [...prizes, id] };
   if (category === 'music') saved.song = id;
   return { category, id };
 }

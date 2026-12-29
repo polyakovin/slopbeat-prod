@@ -1,4 +1,4 @@
-import { timing, bars } from './hityao.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { timing, bars } from './hityao.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0';
 
 // Same notation as hityao.js. Both instrumentals start on the downbeat.
 // The count-in takes the first bar. The last bar is a single closing accent.

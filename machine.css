@@ -1,21 +1,5 @@
-/* Menu shortcut and music picker */
-.machine-button {
-  flex: 1; gap: .55em; padding: 0 .6em; height: clamp(46px,7.2dvh,76px);
-  font-size: clamp(1rem,2.5dvh,1.55rem); font-weight: 900; text-transform: uppercase;
-  letter-spacing: -.025em; border-radius: .84em; border: 3px solid var(--ink);
-  background: linear-gradient(175deg,#ce267a,#b40d64 60%,#9e0d60 61%);
-  transform: skew(-6deg); text-shadow: 1px 2px #58093d;
-  box-shadow: inset 0 0 0 2px #ff71c2, inset 0 5px 0 #ff409e, 0 4px var(--ink);
-}
-.machine-button svg { width: 2em; height: 2em; transform: skew(6deg) rotate(-8deg); }
-.machine-button b {
-  display: grid; place-items: center; font-size: .85em; color: var(--ink); text-shadow: none;
-  min-width: 1.65em; padding: 0 .28em; height: 1.65em; background: var(--yellow);
-  border-radius: 1em; transform: skew(6deg); box-shadow: 0 2px 0 #ff8905, 0 0 0 2px var(--ink);
-}
-#resultMachine { width: 100%; margin-top: 20px; height: 52px; font-size: min(4.6vw,1.2rem); }
-#resultMachine + .row { margin-top: 12px; }
-#musicBtn { flex: none; height: auto; width: clamp(46px,7.2dvh,76px); }
+/* Music picker */
+#musicBtn { flex: none; }
 #musicBtn svg { fill: var(--cyan); stroke: none; width: 1.65em; height: 1.65em; }
 .song-list { display: grid; gap: 10px; }
 .song-list button {
@@ -96,47 +80,43 @@ dialog.machine {
 }
 .payout small { color: #e0cdff; }
 .prizeName { color: var(--yellow); font-weight: 900; font-size: 1.35em; animation: reveal .22s ease-out; }
-.balance { display: flex; align-items: center; gap: .55em; font-weight: 800; font-size: 1.2em; }
-.balance b,#spinBtn b {
-  display: grid; place-items: center; padding-inline: .36em; height: 1.65em; min-width: 1.65em;
-  border-radius: 1em; color: var(--ink); background: var(--yellow); font-weight: 900;
+
+/* The same dialog reveals the round summary when all three reels stop. */
+.machine .panel header { justify-content: center; }
+.machine .summary { animation: reveal .18s ease-out; }
+.machine .results {
+  display: grid; grid-template-columns: 1fr auto; text-align: left; align-items: center;
 }
-#spinBtn b { font-size: .73em; color: var(--yellow); background: var(--ink); }
-#spinBtn:disabled { cursor: wait; filter: saturate(.55); }
-#spinBtn svg { width: 1em; height: 1em; }
-.machine-action { padding-inline: 4%; }
-.earn { font-size: .88rem; color: #d1cef0; margin-top: 1.5em; text-wrap: balance; }
-.earn:empty { margin-top: .35em; }
-.meter { display: flex; gap: .8em; align-items: center; justify-content: center; font-weight: 800; margin-top: .55em; }
-.meter progress {
-  appearance: none; width: 62%; height: .64em; border: none; border-radius: 1em; background: #464076;
-  overflow: hidden; accent-color: var(--cyan);
-}
-.meter progress::-webkit-progress-bar { background: #464076; }
-.meter progress::-webkit-progress-value { background: var(--cyan); }
-.meter progress::-moz-progress-bar { background: var(--cyan); }
-@media (max-height: 670px) {
-  .machine .panel { padding-block: 12px 18px; }
-  .machine .cabinet { max-width: 305px; margin: auto; padding-block: 13px; }
-  .machine .reel { aspect-ratio: .95; }
-  .machine-counts { margin-top: 14px; }
-  .payout { min-height: 3.7em; margin-block: .52em .7em; }
-  .earn { font-size: .79rem; }
-}
-@media (max-width: 400px) {
-  .machine-button { font-size: min(4.55vw,1rem); gap: .38em; padding-inline: .35em; }
-  .machine-button svg { width: 1.95em; }
+.machine .total { grid-column: 2; grid-row: 1 / 3; font-size: clamp(1.65rem,4.5dvh,2.5rem); }
+.machine .result-title { font-size: 1.1em; }
+.machine .results > span { font-size: .9em; }
+.machine .stats { grid-column: 1 / -1; text-align: center; margin: 12px 0 16px; }
+.machine .stats div { padding-block: 7px; }
+.machine .row { margin-top: 17px; }
+@media (max-height: 740px) {
+  .machine .panel { padding: 14px 16px 18px; }
+  .machine h2 { font-size: clamp(1.16rem,4dvh,1.6rem); }
+  .machine #contents { margin-top: 10px; }
+  .machine .cabinet { width: min(100%,48dvh); margin: auto; padding-block: 12px; }
+  .machine .reel { aspect-ratio: 1.08; }
+  .machine-counts { margin-top: 12px; font-size: .76rem; }
+  .payout { min-height: 3.6em; margin-block: .48em; padding: .4em; }
+  .prizeName { font-size: 1.16em; }
+  .machine .stats { margin: 7px 0 10px; }
+  .machine .stats div { padding-block: 5px; font-size: .76rem; }
+  .machine .primary { font-size: 1.2rem; }
+  .machine .minor { height: 44px; }
+  .machine .row { margin-top: 13px; }
 }
 @media (max-height: 570px) and (orientation: landscape) {
-  .machine-button { height: 44px; font-size: min(2.5vw,1rem); }
-  dialog.machine { width: min(94vw,740px); }
-  .machine #contents { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: center; }
-  .cabinet { grid-row: 1/3; width: 100%; }
-  .machine-counts { grid-row: 3; font-size: .72rem; }
-  .payout { font-size: .85rem; margin: 0; }
-  .machine .reel { aspect-ratio: 1; }
-  .machine .primary { font-size: 1rem; }
-  .machine .panel { padding-top: 8px; }
-  .machine h2 { font-size: 1.35rem; }
-  .earn { margin-top: 10px; }
+  dialog.machine:has(.summary) { width: min(94vw,740px); }
+  .machine #contents:has(.summary) {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 0 16px; align-items: center;
+  }
+  .machine .summary { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  .machine .cabinet { width: min(100%,68dvh); }
+  .machine .reel { aspect-ratio: 1.25; }
+  .machine .panel { padding-block: 10px 14px; }
+  .machine .payout { margin-bottom: 0; font-size: .82rem; }
+  .machine .minor { font-size: .82rem; }
 }
