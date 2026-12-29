@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { holdWeapons, tapWeapons } from './weapons.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { cast } from './cast.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { bars } from './hityao.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { holdWeapons, tapWeapons } from './weapons.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { cast } from './cast.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
 
 export const monsterLives = 3;
 
@@ -45,7 +45,9 @@ export function makeChart(difficulty, beats = Infinity, available, patterns = ba
 
 // Leave hits exactly on either boundary valid despite floating-point rounding.
 const epsilon = 1e-7;
+const lateTapGrace = .080;
 const pending = note => note.state === 'waiting' || note.state === 'holding';
+const points = (base, combo) => Math.round(base * (1 + Math.min(10, Math.floor(combo / 10)) / 10));
 
 export class Round {
   score = 0;
@@ -59,6 +61,8 @@ export class Round {
   #monsters;
   #nextId = 0;
   #pair = [];
+  #gap = null;
+  #expiredAt = [-Infinity, -Infinity];
 
   constructor(chart, { secondsPerBeat, offset }, difficulty, onEvent = () => {}) {
     this.secondsPerBeat = secondsPerBeat;
@@ -117,19 +121,34 @@ export class Round {
     return Math.floor((this.hits * 70 + this.perfect * 30) / attempts);
   }
 
+  activeNote(lane, time) {
+    return this.notes.find(n => n.lane === lane && pending(n) && n.time - time <= this.level.early + epsilon);
+  }
+
   press(lane, time) {
     // Ignore the count-in up to the same inclusive boundary as any other note.
-    const early = this.level.early + epsilon;
-    if (!this.notes.length || this.notes[0].time - time > early) return;
+    if (!this.notes.length || this.notes[0].time - time > this.level.early + epsilon) return;
     this.update(time);
-    const note = this.notes.find(n => n.lane === lane && pending(n));
+    const note = this.activeNote(lane, time);
     if (note?.state === 'holding') return;
-    if (!note || note.time - time > early) {
+    const expiredAt = this.#expiredAt[lane];
+    this.#expiredAt[lane] = -Infinity;
+    if (!note) {
+      // Never penalize a single late attempt twice. A playable note wins first.
+      if (time <= expiredAt + lateTapGrace + epsilon) return;
+      this.#gap = null;
       this.strays++;
       this.combo = 0;
       this.score = Math.max(0, this.score - 30);
       this.onEvent({ type: 'stray', note: null, lane, grade: null });
       return;
+    }
+    if (this.#gap?.note === note) {
+      // The other hand caught up while its original window was still open.
+      this.combo += this.#gap.combo;
+      this.score += this.#gap.bonus;
+      this.bestCombo = Math.max(this.bestCombo, this.combo);
+      this.#gap = null;
     }
     const grade = Math.abs(note.time - time) <= this.level.perfect + epsilon ? 'perfect' : 'good';
     if (!note.length) {
@@ -162,10 +181,11 @@ export class Round {
       }
     }
     due.sort((a, b) => a.at - b.at);
-    for (const {note, grade} of due) this.#resolve(note, grade);
+    for (const {note, grade, at} of due) this.#resolve(note, grade, at);
   }
 
   suspend() {
+    this.#expiredAt.fill(-Infinity);
     let rewindTo = Infinity;
     for (const note of this.notes) {
       if (note.state !== 'holding') continue;
@@ -176,7 +196,8 @@ export class Round {
     return rewindTo;
   }
 
-  #resolve(note, grade) {
+  #resolve(note, grade, deadline) {
+    const expiredAt = grade ? undefined : deadline;
     const target = this.targetFor(note.lane);
     let survivor;
     if (grade) {
@@ -188,19 +209,27 @@ export class Round {
       note.state = 'hit';
       this.hits++;
       if (grade === 'perfect') this.perfect++;
+      const base = (grade === 'perfect' ? 100 : 70) * (note.length ? 1.5 : 1);
+      // Only the opposite lane can still have an earlier open window.
+      // Start a fresh streak now, keeping the old bonus conditional on that tap.
+      const earlier = !note.length && this.notes.find(n => n.state === 'waiting' && n.time < note.time);
+      if (earlier) {
+        this.#gap = { note: earlier, combo: this.combo, bonus: points(base, this.combo + 1) - base };
+        this.combo = 0;
+      }
       this.combo++;
       this.bestCombo = Math.max(this.bestCombo, this.combo);
-      const base = grade === 'perfect' ? 100 : 70;
-      const streak = 1 + Math.min(10, Math.floor(this.combo / 10)) / 10;
-      this.score += Math.round(base * (note.length ? 1.5 : 1) * streak);
+      this.score += points(base, this.combo);
     } else {
       note.state = 'miss';
       this.misses++;
-      this.combo = 0;
+      if (expiredAt != null) this.#expiredAt[note.lane] = expiredAt;
+      if (this.#gap?.note !== note) this.combo = 0;
+      this.#gap = null;
     }
     this.#prepareTargets();
     // The next hit may land before this one's animation has finished.
-    this.onEvent({ type: note.state, note, lane: note.lane, grade, target, survivor,
+    this.onEvent({ type: note.state, note, lane: note.lane, grade, target, survivor, expiredAt,
       lives: target.lives, defeated: target.lives === 0 });
   }
 }

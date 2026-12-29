@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { makeChart, Round } from './rhythm.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { songs } from './songs.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { inventory, recordsFor, spin } from './rewards.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { openMachine, disc } from './machine.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { cast, loadCast, sprite } from './cast.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { loadWeapons } from './weapons.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { languages, selectLanguage } from './i18n.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { AudioPlayer } from './audio.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { Slime } from './slime.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { Field, scaleCanvas } from './field.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { asset } from './assets.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { makeChart, Round } from './rhythm.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { songs } from './songs.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { inventory, recordsFor, spin } from './rewards.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { openMachine, disc } from './machine.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { cast, loadCast, sprite } from './cast.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { loadWeapons } from './weapons.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { languages, selectLanguage } from './i18n.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { AudioPlayer } from './audio.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { Slime } from './slime.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { Field, scaleCanvas } from './field.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -242,7 +242,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let comboPulse;
 
 function updateHud(type) {
-  if (type === 'hold') return;
+  // A previous note expiring after a successful tap must not cancel its pulse.
+  if (type === 'hold' || (type === 'miss' && round.combo > 0)) return;
   $('#score').textContent = format(round.score);
   combo.textContent = '×' + format(round.combo);
   comboPulse?.cancel();

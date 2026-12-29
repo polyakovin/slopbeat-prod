@@ -34,7 +34,7 @@ async function refresh(allowed) {
 }
 
 if (!await refresh(() => true)) {
-  const { canRefresh } = await import('./app.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b');
+  const { canRefresh } = await import('./app.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0');
   if (current) {
     const checkMenu = () => refresh(() => !document.hidden && canRefresh());
     document.addEventListener('visibilitychange', checkMenu);

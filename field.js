@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { continuous, projectile } from './attacks.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { travel } from './flight.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { monsterLives } from './rhythm.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { Slime } from './slime.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { cast, sprite } from './cast.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { weaponArt } from './weapons.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { continuous, projectile } from './attacks.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { travel } from './flight.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { monsterLives } from './rhythm.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { Slime } from './slime.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { cast, sprite } from './cast.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -169,6 +169,7 @@ export class Field {
   clearEffects() {
     this.slime = new Slime();
     this.effects = [];
+    this.feedback = [null, null];
     this.bubble = null;
   }
 
@@ -188,11 +189,25 @@ export class Field {
   }
 
   judge(event, time) {
-    const effect = { ...event, at: time, still: reduced.matches };
-    if (event.type === 'hold' || (event.type === 'hit' && !event.note.length)) {
+    const { lane, note, type, expiredAt } = event;
+    const effect = { ...event, at: expiredAt ?? time, still: reduced.matches };
+    // A later accent can be played before the other hand's window closes.
+    // Keep both results for chords, whose two notes share the same time.
+    const other = this.feedback[1 - lane];
+    if (type === 'hit' || type === 'hold') {
+      if (other?.type === 'stray' || (other?.type === 'miss' && other.note.time < note.time)) {
+        this.feedback[1 - lane] = null;
+      }
+    } else if (expiredAt != null && (other?.type === 'hit' || other?.type === 'hold')
+        && other.note.time > note.time) {
+      return 0;
+    }
+    this.feedback[lane] = effect;
+    if (type === 'miss' || type === 'stray') return 0;
+    if (type === 'hold' || !note.length) {
       // The round has already advanced. Keep each defeated face until its own
       // projectile lands, even when two fast taps share the center of the stage.
-      let delay = travel[event.note.weapon];
+      let delay = travel[note.weapon];
       for (const prior of this.effects) {
         if (prior.type === 'hit' && sameSpot(event.target.lane, prior.target.lane)) {
           const gap = prior.defeated || event.target.lane !== prior.target.lane ? reaction : .145;
@@ -200,11 +215,11 @@ export class Field {
         }
       }
       effect.contact = time + (effect.still ? 0 : delay);
-    } else if (event.type === 'hit') {
+    } else {
       effect.contact = time;
     }
     this.effects.push(effect);
-    return (effect.contact ?? time) - time;
+    return effect.contact - time;
   }
 
   shout(round, beat, entering, target, mouth) {
@@ -327,10 +342,9 @@ export class Field {
     }
   }
 
-  lane(lane, phase, secondsPerBeat, down) {
+  lane(lane, phase, secondsPerBeat, down, ready, onBeat) {
     const { ctx, width, height, x, laneWidth, target, size, horizon } = this;
     const color = colors[lane];
-    const pulse = (1 - phase) ** 3;
     const center = x[lane];
     const mid = width / 2;
     const span = lane ? laneWidth : -laneWidth;
@@ -373,9 +387,9 @@ export class Field {
     const radius = size * ringRadius;
     ctx.save();
     ctx.translate(center, target);
-    if (!reduced.matches) {
-      ctx.globalAlpha = .3 * pulse;
-      ring(ctx, 0, 0, radius * (1.12 + phase * .32), color, 3);
+    if (ready) {
+      ctx.globalAlpha = onBeat ? 1 : .7;
+      ring(ctx, 0, 0, size * .67, onBeat ? 'white' : color, size * .045);
       ctx.globalAlpha = 1;
     }
     ctx.fillStyle = down ? color : ink;
@@ -387,7 +401,7 @@ export class Field {
     ring(ctx, 0, 0, radius * .82, color + '74', 2);
     ctx.fillStyle = down ? ink : color;
     ctx.beginPath();
-    ctx.arc(0, 0, size * (.075 + pulse * .02), 0, 2 * pi);
+    ctx.arc(0, 0, size * (onBeat ? .095 : .075), 0, 2 * pi);
     ctx.fill();
     for (const sign of [-1, 1]) {
       ctx.beginPath();
@@ -444,11 +458,17 @@ export class Field {
     const beat = round.beatAt(time);
     const phase = beat - Math.floor(beat);
     this.backdrop();
-    for (let lane = 0; lane < 2; lane++) this.lane(lane, phase, round.secondsPerBeat, down[lane]);
+    for (let lane = 0; lane < 2; lane++) {
+      const note = round.activeNote(lane, time);
+      const ready = note?.state === 'waiting';
+      const onBeat = ready && Math.abs(note.time - time) <= round.level.perfect;
+      if (ready) this.feedback[lane] = null;
+      this.lane(lane, phase, round.secondsPerBeat, down[lane], ready, onBeat);
+    }
     ctx.fillStyle = '#bcb3ff80';
     ctx.fillRect(width / 2 - 1, height * .39, 2, height * .61);
     this.effects = this.effects.filter(e => e.type === 'hold' ? e.note.state === 'holding'
-      : time - e.at < .42 || (e.type === 'hit' && time - e.contact < reaction));
+      : time - e.contact < reaction);
     const holds = this.effects.filter(e => e.type === 'hold');
     // Draw streams over held tails but behind upcoming weapons.
     for (const { note } of holds) {
@@ -482,9 +502,11 @@ export class Field {
       }
       ring(ctx, cx, target, size * .61, yellow, size * .05, clamp((time - note.time) / (note.end - note.time)));
     }
-    for (const { type, lane, at, grade, note } of this.effects) {
+    for (const feedback of this.feedback) {
+      if (!feedback || feedback.type === 'hold') continue;
+      const { type, lane, at, grade, note } = feedback;
       const age = time - at;
-      if (type === 'hold' || age >= .42) continue;
+      if (age >= .42) continue;
       const hit = type === 'hit';
       const perfect = grade === 'perfect';
       ctx.globalAlpha = clamp((.42 - age) / .14);
