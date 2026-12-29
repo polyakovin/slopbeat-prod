@@ -1,4 +1,4 @@
-import { picture, weaponFiles } from './assets.js?v=c3e546e62a8d7463ec5de0931689973a2d6f3c23';
+import { picture, weaponFiles } from './assets.js?v=103464591e858b1494a4252b723d80c2212f9d88';
 
 export const tapWeapons = [
   'hammer', 'glove', 'sword', 'bomb', 'axe',
