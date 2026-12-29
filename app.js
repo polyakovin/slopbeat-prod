@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { makeChart, Round } from './rhythm.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { songs } from './songs.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { inventory, recordsFor, spin } from './rewards.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { openMachine, disc } from './machine.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { cast, loadCast, sprite } from './cast.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { loadWeapons } from './weapons.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { languages, selectLanguage } from './i18n.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { AudioPlayer } from './audio.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { Slime } from './slime.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
-import { Field, scaleCanvas } from './field.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { asset } from './assets.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { makeChart, Round } from './rhythm.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { songs } from './songs.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { inventory, recordsFor, spin } from './rewards.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { openMachine, disc } from './machine.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { cast, loadCast, sprite } from './cast.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { loadWeapons } from './weapons.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { languages, selectLanguage } from './i18n.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { AudioPlayer } from './audio.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { Slime } from './slime.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { Field, scaleCanvas } from './field.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];

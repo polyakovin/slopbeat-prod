@@ -26,6 +26,7 @@
   border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ink), 0 3px 0 #05031d55;
   transform: rotate(-12deg);
 }
+.disc.tubular-tunes { --label: var(--cyan); }
 .disc svg {
   position: absolute; width: 54%; height: 54%; right: -9%; top: -3%;
   fill: var(--label); stroke: #0c0828; stroke-width: 10; paint-order: stroke;

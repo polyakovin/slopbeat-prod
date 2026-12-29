@@ -1,4 +1,4 @@
-import { version, files } from './offline-files.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { version, files } from './offline-files.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
 
 const scope = self.registration.scope;
 const base = new URL(scope).pathname;
