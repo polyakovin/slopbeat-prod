@@ -95,14 +95,15 @@ function streams(ctx, s, age, fall) {
   }
 }
 
-function drawDrop(ctx, p, t) {
+function drawDrop(ctx, p, t, floor) {
   // Horizontal drag keeps the spray local. Gravity takes over on the way down.
   const drag = Math.exp(-8 * t);
   const vx = p.vx * drag;
   const vy = p.vy + 22 * t;
   const x = p.x + p.size * p.vx * (1 - drag) / 8;
   const y = p.y + p.size * (p.vy * t + 11 * t * t);
-  const r = p.size * p.r * Math.min(1, (p.life - t) / .14);
+  if (y >= floor) return;
+  const r = p.size * p.r * Math.min(1, (p.life - t) / .14, (floor - y) / (p.size * .25));
   ctx.translate(x, y);
   ctx.rotate(p.scrap ? p.vx * 4 * t : Math.atan2(-vx, vy));
   ctx.scale(r, r);
@@ -192,7 +193,7 @@ export class Slime {
     while (spray.emitted < count) this.#eject(spray, at, spray.emitted++);
   }
 
-  draw(ctx, at, front) {
+  draw(ctx, at, front, floor = Infinity) {
     if (!this.sprays.length && !this.drops.length) return;
     if (!front) {
       // A pointer event can have a slightly later timestamp than the current frame.
@@ -216,7 +217,7 @@ export class Slime {
     for (const p of this.drops) {
       if (p.front !== front) continue;
       ctx.save();
-      drawDrop(ctx, p, Math.max(0, at - p.at));
+      drawDrop(ctx, p, Math.max(0, at - p.at), floor);
       ctx.restore();
     }
     ctx.restore();

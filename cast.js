@@ -31,11 +31,10 @@ export function loadCast() {
   return Promise.all(cast.flatMap(m => [m.face.decode(), m.hurt.decode()]));
 }
 
-export function sprite(ctx, picture, x, y, size, turn = 0) {
+export function sprite(ctx, picture, x, y, width, turn = 0, height = width * picture.naturalHeight / picture.naturalWidth) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(turn);
-  const height = size * picture.naturalHeight / picture.naturalWidth;
-  ctx.drawImage(picture, -size / 2, -height / 2, size, height);
+  ctx.drawImage(picture, -width / 2, -height / 2, width, height);
   ctx.restore();
 }

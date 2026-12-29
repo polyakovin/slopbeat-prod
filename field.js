@@ -8,6 +8,8 @@ const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
 const yellow = '#ffdf16';
 const pi = Math.PI;
+const approach = 1.28;
+const farScale = .36;
 const clamp = n => Math.max(0, Math.min(1, n));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -63,13 +65,27 @@ export class Field {
 
   resize() {
     Object.assign(this, scaleCanvas(this.canvas));
-    this.laneWidth = this.width / 2;
-    this.stage = Math.min(this.height * .255, this.width * .52);
-    this.monsterSize = Math.min(this.stage * .91, this.width * .425);
-    this.size = Math.min(this.laneWidth * .55, this.height * .153);
-    this.target = this.height * (this.height < 465 ? .715 : .74);
-    this.speed = (this.target - this.stage) / 1.28;
-    this.x = [this.width * .25, this.width * .75];
+    // The scoreboard takes up part of the top half, above the canvas.
+    const screen = this.canvas.parentElement.clientHeight;
+    this.horizon = this.height - screen * .5;
+    this.monsterSize = screen * .53;
+    this.monsterY = this.monsterSize * .53;
+    this.target = this.height * .845;
+    this.laneWidth = this.width * .4;
+    this.size = Math.min(this.laneWidth * .59, this.height * .13);
+    this.x = [this.width / 2 - this.laneWidth / 2, this.width / 2 + this.laneWidth / 2];
+  }
+
+  // Distance from the vanishing point and apparent width share one scale.
+  // Scale 1 is the exact hit line. Late notes continue past it until a miss.
+  project(lane, seconds) {
+    const t = Math.min(1, seconds / approach);
+    const scale = farScale + (1 - farScale) * (1 - t) / (1 + .6 * t);
+    return {
+      x: this.width / 2 + (this.x[lane] - this.width / 2) * scale,
+      y: this.horizon + (this.target - this.horizon) * scale,
+      scale,
+    };
   }
 
   clearEffects() {
@@ -79,9 +95,17 @@ export class Field {
   }
 
   position(lane) {
-    const size = this.monsterSize;
-    const x = lane === null ? this.width / 2 : this.width / 2 + (lane ? 1 : -1) * size * .58;
-    return { x, y: this.stage / 2, size };
+    const solo = lane === null;
+    const x = this.width * (solo ? .5 : lane ? .75 : .25);
+    const maxWidth = this.width * (solo ? .96 : .46);
+    const size = solo ? this.monsterSize : Math.min(maxWidth, this.monsterSize);
+    return { x, y: this.monsterY, maxWidth, size };
+  }
+
+  monster(art, pos, scale, tilt) {
+    // On tall phones fit the shoulders inside the canvas, including the beat pulse.
+    const width = Math.min(pos.maxWidth, pos.size * art.naturalWidth / art.naturalHeight);
+    sprite(this.ctx, art, pos.x, pos.y, width * scale, tilt, pos.size * scale);
   }
 
   judge(event, time) {
@@ -120,40 +144,40 @@ export class Field {
     drawBubble(this, this.bubble.lines, this.side, target === this.bubble.target, age, reduced.matches);
   }
 
-  // A separate strip keeps the monster and its hit reaction above both lanes.
-  arena(round, holds, time, beat) {
-    const { ctx, width, stage, size, x, target, slime } = this;
-    const pulse = (1 - (beat - Math.floor(beat))) ** 3;
+  backdrop() {
+    const { ctx, width, height, monsterY: y } = this;
+    const reach = Math.max(width, height);
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, stage);
-    ctx.clip();
-    const glow = ctx.createRadialGradient(width / 2, stage / 2, 0, width / 2, stage / 2, width * .65);
+    ctx.translate(width / 2, y);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, height * .65);
     glow.addColorStop(0, '#914aff');
-    glow.addColorStop(.55, '#3e2695');
-    glow.addColorStop(1, '#120b39');
+    glow.addColorStop(.52, '#4723a3');
+    glow.addColorStop(1, '#120b3900');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, stage);
-    ctx.translate(width / 2, stage / 2);
+    ctx.fillRect(-width / 2, -y, width, height);
     ctx.fillStyle = '#11055647';
     for (let i = 0; i < 28; i++) {
       ctx.rotate(pi / 14);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(width, -.06 * width);
-      ctx.lineTo(width, .09 * width);
+      ctx.lineTo(reach, -.06 * reach);
+      ctx.lineTo(reach, .09 * reach);
       ctx.fill();
     }
     ctx.restore();
-    ctx.fillStyle = '#9982ff99';
-    ctx.fillRect(0, stage - 2, width, 2);
+  }
 
+  arena(round, holds, time, beat) {
+    const { ctx, size, x, target, slime } = this;
+    const pulse = (1 - (beat - Math.floor(beat))) ** 3;
+    // Let drops shrink away before they reach the controls.
+    const floor = target - size * .7;
     for (const note of holds) {
       const victim = round.targetFor(note.lane);
       const pos = this.position(victim.lane);
       slime.pour(pos.x, pos.y, pos.size * .69, cast[victim.monster].colors, time);
     }
-    slime.draw(ctx, time, false);
+    slime.draw(ctx, time, false, floor);
     const hits = this.effects.filter(e => e.type === 'hit' && time - e.at < .2);
     for (const victim of round.targets) {
       const pos = this.position(victim.lane);
@@ -164,18 +188,18 @@ export class Field {
       const monster = cast[victim.monster];
       const tilt = active && !reduced.matches ? .055 * Math.sin(time * 67) : 0;
       const scale = reduced.matches ? 1 : (1 + pulse * .035) * (1 - (1 - enter) ** 2);
-      sprite(ctx, active ? monster.hurt : monster.face, pos.x, pos.y, pos.size * scale, tilt);
+      this.monster(active ? monster.hurt : monster.face, pos, scale, tilt);
     }
     for (const hit of hits) {
       const pos = this.position(hit.target.lane);
       const age = time - hit.at;
       const shrink = clamp((age - .08) / .085);
       if (shrink < 1) {
-        sprite(ctx, cast[hit.target.monster].hurt, pos.x, pos.y, pos.size * (1 - shrink ** 2),
+        this.monster(cast[hit.target.monster].hurt, pos, 1 - shrink ** 2,
           reduced.matches ? 0 : hit.lane ? -.13 : .13);
       }
     }
-    slime.draw(ctx, time, true);
+    slime.draw(ctx, time, true, floor);
     for (const hit of hits) {
       if (hit.note.length) continue;
       const pos = this.position(hit.target.lane);
@@ -189,26 +213,42 @@ export class Field {
   }
 
   lane(lane, phase, secondsPerBeat, down) {
-    const { ctx, width, height, x, laneWidth, target, size, speed } = this;
+    const { ctx, width, height, x, laneWidth, target, size, horizon } = this;
     const color = colors[lane];
     const pulse = (1 - phase) ** 3;
     const center = x[lane];
-    const start = lane * laneWidth;
-    const glow = ctx.createLinearGradient(0, 0, 0, height);
-    glow.addColorStop(0, color + '00');
-    glow.addColorStop(target / height, color + (down ? '7b' : '22'));
-    glow.addColorStop(1, color + '07');
+    const mid = width / 2;
+    const span = lane ? laneWidth : -laneWidth;
+    const edge = mid + span * (height - horizon) / (target - horizon);
+    ctx.beginPath();
+    ctx.moveTo(mid, horizon);
+    ctx.lineTo(edge, height);
+    ctx.lineTo(mid, height);
+    ctx.closePath();
+    ctx.fillStyle = '#080729ef';
+    ctx.fill();
+    const glow = ctx.createLinearGradient(0, horizon, 0, height);
+    glow.addColorStop(0, color + '0a');
+    glow.addColorStop((target - horizon) / (height - horizon), color + (down ? '85' : '38'));
+    glow.addColorStop(1, color + '18');
     ctx.fillStyle = glow;
-    ctx.fillRect(start, 0, laneWidth, height);
-    ctx.fillStyle = color + '29';
-    for (let i = 1; i < 5; i++) {
-      const y = target - (i - phase) * secondsPerBeat * speed;
-      ctx.fillRect(start + 2, y, laneWidth - 4, 1.4);
+    ctx.fill();
+    for (let dt = (1 - phase) * secondsPerBeat; dt <= approach; dt += secondsPerBeat) {
+      const { y, scale } = this.project(lane, dt);
+      ctx.fillStyle = color + '66';
+      ctx.fillRect(mid, y, span * scale, 2 * scale);
     }
-    ctx.fillStyle = color + '88';
-    ctx.fillRect(lane ? width - 3 : 0, 0, 3, height);
+    // Neon rails taper to a common point behind the monster.
+    for (const [thickness, tint] of [[.14, color + '35'], [.053, color], [.018, 'white']]) {
+      ctx.beginPath();
+      ctx.moveTo(mid, horizon);
+      ctx.lineTo(edge - size * thickness, height);
+      ctx.lineTo(edge + size * thickness, height);
+      ctx.fillStyle = tint;
+      ctx.fill();
+    }
     ctx.fillStyle = color;
-    ctx.fillRect(start, target - 1.5, laneWidth, 3);
+    ctx.fillRect(mid, target - 1.5, span, 3);
     const radius = size * .55;
     ctx.save();
     ctx.translate(center, target);
@@ -239,66 +279,73 @@ export class Field {
     ctx.restore();
   }
 
-  tail(note, x, y, top) {
+  tail(note, head, time) {
     const { ctx, size } = this;
-    const color = colors[note.lane];
-    const w = size * .39;
+    const tip = this.project(note.lane, note.end - time);
+    const length = Math.hypot(head.x - tip.x, head.y - tip.y);
+    const near = size * .195 * head.scale;
+    const far = size * .195 * tip.scale;
     ctx.save();
+    ctx.translate(tip.x, tip.y);
+    ctx.rotate(Math.atan2(tip.x - head.x, head.y - tip.y));
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, top - w / 2, w, y - top + w, w / 2);
+    ctx.arc(0, 0, far, pi, 2 * pi);
+    ctx.arc(0, length, near, 0, pi);
+    ctx.closePath();
     ctx.strokeStyle = ink;
-    ctx.lineWidth = 8;
+    ctx.lineWidth = size * .08 * head.scale;
     ctx.stroke();
     ctx.strokeStyle = 'white';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth *= .35;
     ctx.stroke();
-    ctx.fillStyle = color;
+    ctx.fillStyle = colors[note.lane];
     ctx.fill();
     ctx.clip();
     ctx.fillStyle = '#04051f45';
-    for (let i = top; i < y; i += w * .5) {
+    for (let i = 0; i < length;) {
+      const r = far + (near - far) * i / length;
       ctx.beginPath();
-      ctx.moveTo(x - w * .5, i);
-      ctx.lineTo(x + w * .5, i - w * .4);
-      ctx.lineTo(x + w * .5, i - w * .16);
-      ctx.lineTo(x - w * .5, i + w * .24);
+      ctx.moveTo(-r, i);
+      ctx.lineTo(r, i - r * .8);
+      ctx.lineTo(r, i - r * .32);
+      ctx.lineTo(-r, i + r * .48);
       ctx.fill();
+      i += r;
     }
     ctx.restore();
   }
 
   draw(round, time, down) {
-    const { ctx, width, height, size, x, target, speed, labels } = this;
+    const { ctx, width, height, size, x, target, horizon, labels } = this;
+    if (!width || !height) return;
     const laneTextWidth = this.laneWidth * .9;
     ctx.clearRect(0, 0, width, height);
     const beat = round.beatAt(time);
     const phase = beat - Math.floor(beat);
+    this.backdrop();
     for (let lane = 0; lane < 2; lane++) this.lane(lane, phase, round.secondsPerBeat, down[lane]);
-    ctx.fillStyle = '#bcb3ff50';
-    ctx.fillRect(width / 2 - 1, 0, 2, height);
+    ctx.fillStyle = '#bcb3ff80';
+    ctx.fillRect(width / 2 - 1, horizon, 2, height - horizon);
     this.effects = this.effects.filter(e => time - e.at < .42);
     const holds = round.notes.filter(n => n.state === 'holding');
     // Draw streams over held tails but behind upcoming weapons.
     for (const note of holds) {
-      this.tail(note, x[note.lane], target, target - (note.end - time) * speed);
+      this.tail(note, this.project(note.lane, 0), time);
     }
     this.arena(round, holds, time, beat);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, this.stage, width, height - this.stage);
-    ctx.clip();
-    for (const note of round.notes) {
+    // Paint distant notes first so a close weapon stays readable in a run.
+    for (let i = round.notes.length - 1; i >= 0; i--) {
+      const note = round.notes[i];
       const dt = note.time - time;
-      const y = target - dt * speed;
-      if (y < this.stage - size / 2) break;
-      if (note.state !== 'waiting') continue;
-      const cx = x[note.lane];
-      if (note.length) this.tail(note, cx, y, target - (note.end - time) * speed);
-      const scale = 1 - .15 * clamp(dt);
-      sprite(ctx, weaponArt[note.weapon], cx, y, size * scale, reduced.matches ? 0 : Math.sin(dt * 6) * .08);
-      if (note.length) text(ctx, labels.hold, cx, y - size * .56, size * .19, yellow, -.06, laneTextWidth);
+      if (dt > approach || note.state !== 'waiting') continue;
+      const head = this.project(note.lane, dt);
+      const diameter = size * head.scale;
+      if (note.length) this.tail(note, head, time);
+      sprite(ctx, weaponArt[note.weapon], head.x, head.y, diameter, reduced.matches ? 0 : Math.sin(dt * 6) * .08);
+      if (note.length && head.scale > .5) {
+        text(ctx, labels.hold, head.x, head.y - diameter * .56, diameter * .19, yellow, -.06, laneTextWidth * head.scale);
+      }
     }
-    ctx.restore();
     for (const note of holds) {
       const cx = x[note.lane];
       // A contact tool moves up to the monster, leaving its control in the ring.
@@ -323,7 +370,7 @@ export class Field {
     const remaining = round.notes[0].beat - beat;
     if (remaining > .2) {
       const count = Math.min(3, Math.ceil(remaining) - 1);
-      text(ctx, count || labels.go, width / 2, height * .41, size * (count ? .69 : .35), yellow, -.08, width * .9);
+      text(ctx, count || labels.go, width / 2, height * .45, size * (count ? .69 : .35), yellow, -.08, width * .9);
       if (count) text(ctx, labels.hint, width / 2, height * .51, size * .19, 'white', -.05, width * .9);
     }
   }

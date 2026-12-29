@@ -1,14 +1,14 @@
 const ink = '#080624';
 
 // Draw in a 100-unit box, mirroring only the balloon so the tail faces the speaker.
-export function drawBubble({ ctx, width, stage, monsterSize }, lines, side, speaking, age, reduced) {
-  const w = Math.min((width - monsterSize * .86) * .44, stage * 1.05, 220);
+export function drawBubble({ ctx, width, monsterSize }, lines, side, speaking, age, reduced) {
+  const w = Math.min(width * .30, monsterSize * .38, 200);
   const h = lines.length === 3 ? 32 : 25;
   const pop = reduced ? 1 : 1 - .45 * Math.max(0, 1 - age / .24) ** 2;
   const scale = w / 100 * pop;
   ctx.save();
   ctx.globalAlpha = Math.min(1, (3.5 - age) * 3);
-  ctx.translate(width / 2 + side * (monsterSize * .43 + w / 2), stage * .49);
+  ctx.translate(width / 2 + side * (width / 2 - w * .62), w * .64);
   ctx.rotate(side * .085);
   ctx.scale(-side * scale, scale);
   ctx.lineJoin = 'round';
@@ -40,7 +40,7 @@ export function drawBubble({ ctx, width, stage, monsterSize }, lines, side, spea
   ctx.fill(balloon);
   ctx.stroke(balloon);
 
-  if (speaking && stage > w * 1.25) {
+  if (speaking) {
     ctx.beginPath();
     ctx.moveTo(-33, -h - 5);
     ctx.lineTo(-46, -h - 13);
