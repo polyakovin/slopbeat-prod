@@ -1,5 +1,5 @@
-import { asset } from './assets.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { weapons } from './weapons.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { asset } from './assets.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { weapons } from './weapons.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };

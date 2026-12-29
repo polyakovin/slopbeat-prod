@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { continuous, projectile } from './attacks.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { travel } from './flight.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { monsterLives } from './rhythm.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { Slime } from './slime.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { cast, sprite } from './cast.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { weaponArt } from './weapons.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { continuous, projectile } from './attacks.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { travel } from './flight.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { monsterLives } from './rhythm.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { Slime } from './slime.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { cast, sprite } from './cast.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -148,9 +148,10 @@ export class Field {
     this.monsterSize = Math.min(this.height * .35, this.width * .74);
     this.monsterY = this.height * .225;
     this.target = this.height * .845;
-    this.laneWidth = this.width * .45;
-    this.size = Math.min(this.laneWidth * .6, this.height * .14);
-    this.x = [this.width / 2 - this.laneWidth / 2, this.width / 2 + this.laneWidth / 2];
+    // The rails meet the sides at the hit line and continue offscreen below it.
+    this.laneWidth = this.width / 2;
+    this.size = Math.min(this.width * .27, this.height * .14);
+    this.x = [this.width * .25, this.width * .75];
   }
 
   // Distance from the vanishing point and apparent width share one scale.
@@ -453,7 +454,7 @@ export class Field {
   draw(round, time, down) {
     const { ctx, width, height, size, x, target, labels } = this;
     if (!width || !height) return;
-    const laneTextWidth = this.laneWidth * .9;
+    const laneTextWidth = this.laneWidth * .8;
     ctx.clearRect(0, 0, width, height);
     const beat = round.beatAt(time);
     const phase = beat - Math.floor(beat);
@@ -489,7 +490,7 @@ export class Field {
       marker(ctx, head, diameter, note.lane, paired, Math.abs(dt) <= round.level.perfect);
       sprite(ctx, weaponArt[note.weapon], head.x, head.y, diameter, head.turn);
       if (note.length && head.scale > .62) {
-        text(ctx, labels.hold, head.x, head.y - diameter * .67, diameter * .19, yellow, -.06, laneTextWidth * head.scale);
+        text(ctx, labels.hold, head.x, head.y - diameter * .67, diameter * .19, yellow, -.06, laneTextWidth * clamp(head.scale));
       }
     }
     for (const { note, contact } of holds) {
