@@ -220,7 +220,7 @@ function updateHud() {
 function judgement(event) {
   const travelTime = field.judge(event, currentTime);
   audio.attack(event, travelTime);
-  if (event.type === 'hit') {
+  if (event.defeated) {
     const id = cast[event.target.monster].id;
     if (!saved.kills[id]) unlocked++;
     saved.kills[id] = (saved.kills[id] || 0) + 1;
@@ -254,7 +254,7 @@ async function launch(newRound) {
   notice.textContent = t.loading;
   notice.hidden = false;
   try {
-    await Promise.all([visuals, audio.ready()]);
+    await Promise.all([visuals, audio.readyForRound()]);
     menu.hidden = true;
     game.hidden = false;
     if (newRound) {

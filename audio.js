@@ -35,6 +35,28 @@ export class AudioPlayer {
     }
   }
 
+  // WebKit can silence ambient Web Audio with the phone's ringer switch.
+  // Request media playback only while the player wants to hear the round.
+  setPlayback(active) {
+    try {
+      const session = navigator.audioSession;
+      if (!session) return;
+      if (active && session.type !== 'playback') {
+        const previous = session.type;
+        session.type = 'playback';
+        this.previousSessionType = previous;
+      } else if (!active && this.previousSessionType != null) {
+        session.type = this.previousSessionType;
+        this.previousSessionType = null;
+      }
+    } catch { /* Keep using Web Audio if the browser denies the change. */ }
+  }
+
+  readyForRound() {
+    if (!this.muted) this.setPlayback(true);
+    return this.ready();
+  }
+
   async ready() {
     if (!this.context) {
       this.context = new AudioContext({latencyHint: 'interactive'});
@@ -59,6 +81,7 @@ export class AudioPlayer {
 
   setMuted(muted) {
     this.muted = muted;
+    if (this.music) this.setPlayback(!muted);
     if (this.master) this.master.gain.value = muted ? 0 : 1;
   }
 
@@ -74,7 +97,7 @@ export class AudioPlayer {
   }
 
   start(offset) {
-    this.stop();
+    this.stopSources();
     const ctx = this.context;
     const when = ctx.currentTime + .08;
     this.origin = when - offset + Math.min(.3, ctx.outputLatency || 0);
@@ -82,6 +105,11 @@ export class AudioPlayer {
   }
 
   stop() {
+    this.stopSources();
+    this.setPlayback(false);
+  }
+
+  stopSources() {
     this.music?.node.stop();
     this.music = null;
     for (const effect of this.effects) this.fade(effect);

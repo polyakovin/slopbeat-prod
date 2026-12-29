@@ -1,7 +1,7 @@
 // Seconds from the press to contact. A pair of targets can be hit independently.
 export const travel = {
-  hammer: .21, glove: .155, sword: .18, bomb: .285, axe: .225,
-  shuriken: .17, mace: .225, rocket: .265, pan: .20, boomerang: .35,
+  hammer: .24, glove: .19, sword: .215, bomb: .325, axe: .26,
+  shuriken: .205, mace: .26, rocket: .3, pan: .235, boomerang: .4,
   chainsaw: .135, drill: .12, rifle: .085, flame: .095, tesla: .07, laser: .065,
 };
 
@@ -31,7 +31,7 @@ export function flight(note, from, to, size, t) {
     case 'rocket': {
       // Two steering corrections, with the nose tangent to the narrowing path.
       const wave = 4 * pi * t;
-      const sway = side * size * .59;
+      const sway = side * Math.min(size * .59, room - size * .45);
       x += sway * arc * Math.sin(wave);
       const vx = dx + sway * (4 * pi * arc * Math.cos(wave) + (4 - 8 * t) * Math.sin(wave));
       turn = Math.atan2(dy, vx) + pi / 4;
@@ -58,14 +58,14 @@ export function flight(note, from, to, size, t) {
       scale = 1 - .29 * t;
       break;
     case 'axe':
-      x += side * size * .46 * arc;
+      x += side * Math.min(size * .46, room - size * .5) * arc;
       y += dy * .21 * arc;
       turn += side * (2 * pi + .53) * t;
       break;
     case 'glove': {
       const jab = t * t * (1.6 - .6 * t);
       x = from.x + dx * jab;
-      y = from.y + dy * jab + size * .32 * arc;
+      y = from.y + dy * jab + size * .24 * arc;
       scale = 1 + .32 * jab;
       break;
     }

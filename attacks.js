@@ -173,7 +173,9 @@ export function continuous(ctx, effect, from, to, size, ring, time) {
   const t = still ? 1 : Math.min(1, age / (contact - at));
   const lift = 1 - (1 - t) ** 2;
   const width = size * (from.scale + ((tool ? 1.22 : .94) - from.scale) * lift);
-  const endX = tool ? to.x + side * size * .38 : ring.x + side * size * .74;
+  // Allow room for recoil at the outside edge of a narrow phone.
+  const offset = Math.min(size * .74, ring.margin - size * .55);
+  const endX = tool ? to.x + side * size * .38 : ring.x + side * offset;
   const endY = tool ? to.y + size * .61 : ring.y - size * 1.38;
   const x = from.x + (endX - from.x) * lift;
   const y = from.y + (endY - from.y) * lift;

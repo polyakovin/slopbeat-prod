@@ -1,6 +1,8 @@
 import { bars } from './hityao.js';
 import { holdWeapons, tapWeapons } from './weapons.js';
 
+export const monsterLives = 3;
+
 const levels = {
   easy:   { column: 0, window: .210, perfect: .095, release: .135 },
   normal: { column: 1, window: .180, perfect: .080, release: .110 },
@@ -48,6 +50,7 @@ export class Round {
   strays = 0;
   targets = [];
   #monsters;
+  #nextId = 0;
   #pair = [];
 
   constructor(chart, { secondsPerBeat, offset }, difficulty, onEvent = () => {}) {
@@ -70,27 +73,31 @@ export class Round {
     return this.targets.find(target => target.lane === lane) ?? this.targets[0];
   }
 
+  #spawn(lane) {
+    const id = this.#nextId++;
+    return { id, monster: this.#monsters[id], lane, lives: monsterLives };
+  }
+
   #prepareTargets() {
     const first = this.notes.find(pending);
     if (!first) return;
     const other = this.notes.find(note => note.lane !== first.lane && pending(note)
       && (note.time <= first.end || note.state === 'holding'));
 
-    // Keep both survivors after a missed chord until a weapon hits one.
+    // Both survivors stay in their lanes until one loses its last life.
     if (other) this.#pair = [first, other];
     if (this.targets.length === 2) return;
 
     const current = this.targets[0];
-    const monster = current?.monster ?? this.#monsters[this.hits];
-    if (other) {
-      this.targets = [
-        { monster, lane: first.lane },
-        { monster: this.#monsters[this.hits + 1], lane: other.lane },
-      ];
-    } else if (!current || (current.lane !== null && !this.#pair.includes(first))) {
-      // Don't move the second half of a chord between the two presses.
-      this.targets = [{ monster, lane: null }];
+    // Don't move a held target or the second half of a chord between presses.
+    if (!other && current && this.#pair.includes(first)) return;
+
+    const lane = other ? current?.lane ?? first.lane : null;
+    if (current?.lane !== lane) {
+      // Attacks already in flight still refer to the previous position.
+      this.targets = [current ? { ...current, lane } : this.#spawn(lane)];
     }
+    if (other) this.targets.push(this.#spawn(1 - lane));
   }
 
   beatAt(time) {
@@ -161,8 +168,13 @@ export class Round {
 
   #resolve(note, grade) {
     const target = this.targetFor(note.lane);
+    let survivor;
     if (grade) {
-      this.targets = this.targets.filter(t => t !== target);
+      target.lives--;
+      if (!target.lives) {
+        this.targets = this.targets.filter(t => t !== target);
+        survivor = this.targets[0];
+      }
       note.state = 'hit';
       this.hits++;
       if (grade === 'perfect') this.perfect++;
@@ -177,6 +189,8 @@ export class Round {
       this.combo = 0;
     }
     this.#prepareTargets();
-    this.onEvent({ type: note.state, note, lane: note.lane, grade, target });
+    // The next hit may land before this one's animation has finished.
+    this.onEvent({ type: note.state, note, lane: note.lane, grade, target, survivor,
+      lives: target.lives, defeated: target.lives === 0 });
   }
 }
