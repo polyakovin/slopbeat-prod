@@ -1,11 +1,12 @@
-import { weapons } from './weapons.js';
+import { asset } from './assets.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { weapons } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
 for (const id of weapons) files[id] = 'weapons/' + id + '.wav';
 
 function load(file) {
-  return fetch('./assets/audio/' + file).then(r => {
+  return fetch(asset('audio/' + file)).then(r => {
     if (!r.ok) throw Error(file);
     return r.arrayBuffer();
   }).catch(() => null);

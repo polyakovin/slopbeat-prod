@@ -1,6 +1,6 @@
-import { cast } from './cast.js';
-import { weapons } from './weapons.js';
-import { songs } from './songs.js';
+import { cast } from './cast.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { weapons } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { songs } from './songs.js?v=86e9086524a41a07503f480c022f54dad069cd60';
 
 export const catalog = {
   creatures: cast.map(m => m.id),

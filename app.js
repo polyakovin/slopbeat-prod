@@ -1,13 +1,14 @@
-import { makeChart, Round } from './rhythm.js';
-import { songs } from './songs.js';
-import { inventory, recordDefeat, recordsFor } from './rewards.js';
-import { openMachine, disc } from './machine.js';
-import { cast, loadCast, sprite } from './cast.js';
-import { loadWeapons } from './weapons.js';
-import { languages, selectLanguage } from './i18n.js';
-import { AudioPlayer } from './audio.js';
-import { Slime } from './slime.js';
-import { Field, scaleCanvas } from './field.js';
+import { asset } from './assets.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { makeChart, Round } from './rhythm.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { songs } from './songs.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { inventory, recordDefeat, recordsFor } from './rewards.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { openMachine, disc } from './machine.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { cast, loadCast, sprite } from './cast.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { loadWeapons } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { languages, selectLanguage } from './i18n.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { AudioPlayer } from './audio.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { Slime } from './slime.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { Field, scaleCanvas } from './field.js?v=86e9086524a41a07503f480c022f54dad069cd60';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -37,6 +38,7 @@ const visuals = Promise.all([
 visuals.catch(() => {});
 const inputs = [null, null];
 let state = 'menu';
+export const canRefresh = () => state === 'menu' && !dialog.open;
 let round, field, offset, frame, unlocked;
 let currentTime = 0;
 
@@ -170,10 +172,10 @@ $('#machineBtn').onclick = machine;
 $('#helpBtn').onclick = () => {
   show(t.help, `
     <p class="description">${t.intro}</p>
-    <div class="how"><span><img src="./assets/weapons/hammer.svg" alt="${t.weaponNames.hammer}"></span>
+    <div class="how"><span><img src="${asset('weapons/hammer.svg')}" alt="${t.weaponNames.hammer}"></span>
       <div><b>${t.tap}</b><p class="description">${t.tapHint}</p></div>
     </div>
-    <div class="how"><span><img src="./assets/weapons/chainsaw.svg" alt="${t.weaponNames.chainsaw}"></span>
+    <div class="how"><span><img src="${asset('weapons/chainsaw.svg')}" alt="${t.weaponNames.chainsaw}"></span>
       <div><b>${t.hold}</b><p class="description">${t.holdHint}</p></div>
     </div>
     <p class="desktop description">${t.keyboard}</p>

@@ -1,5 +1,6 @@
-import { catalog, inventory, killsPerSpin, spin } from './rewards.js';
-import { songs } from './songs.js';
+import { asset } from './assets.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { catalog, inventory, killsPerSpin, spin } from './rewards.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { songs } from './songs.js?v=86e9086524a41a07503f480c022f54dad069cd60';
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const categories = Object.keys(catalog);
@@ -11,7 +12,7 @@ export function disc(id) {
 function symbol(id) {
   if (catalog.music.includes(id)) return disc(id);
   const file = catalog.arsenal.includes(id) ? `weapons/${id}.svg` : `art/${id}.webp`;
-  return `<img src="./assets/${file}" alt="">`;
+  return `<img src="${asset(file)}" alt="">`;
 }
 
 function rotate(reel, index, prize) {

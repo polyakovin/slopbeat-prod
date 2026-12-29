@@ -1,6 +1,6 @@
-import { flight } from './flight.js';
-import { sprite } from './cast.js';
-import { weaponArt } from './weapons.js';
+import { flight } from './flight.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { sprite } from './cast.js?v=86e9086524a41a07503f480c022f54dad069cd60';
+import { weaponArt } from './weapons.js?v=86e9086524a41a07503f480c022f54dad069cd60';
 
 const gold = '#ffe732';
 const white = '#fffee4';
