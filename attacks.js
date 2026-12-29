@@ -1,9 +1,11 @@
+import { flight } from './flight.js';
 import { sprite } from './cast.js';
 import { weaponArt } from './weapons.js';
 
 const gold = '#ffe732';
 const white = '#fffee4';
 const tau = Math.PI * 2;
+const riflePeriod = .075;
 
 function line(ctx, x1, y1, x2, y2, width, color) {
   ctx.beginPath();
@@ -26,13 +28,13 @@ function sparks(ctx, x, time, color) {
 }
 
 // Work in weapon diameters, with the positive X axis aimed at the monster.
-function stream(ctx, id, end, time) {
-  const start = .44;
+function stream(ctx, id, start, end, time) {
+  if (end <= start) return;
   if (id === 'rifle') {
-    const spacing = .84;
-    for (let x = start + time * 12 % spacing; x < end; x += spacing) {
-      line(ctx, x, 0, x + .32, 0, .105, '#ff7300');
-      line(ctx, x, 0, x + .29, 0, .058, white);
+    const spacing = 1.1;
+    for (let x = start + (time / riflePeriod % 1) * spacing; x < end; x += spacing) {
+      line(ctx, x, 0, Math.min(end, x + .32), 0, .105, '#ff7300');
+      line(ctx, x, 0, Math.min(end, x + .29), 0, .058, white);
     }
     sparks(ctx, start, time, gold);
   } else if (id === 'tesla') {
@@ -72,48 +74,127 @@ function stream(ctx, id, end, time) {
   }
 }
 
-// The weapon art points diagonally up and right in its own square.
-export function attack(ctx, note, fromX, fromY, toX, toY, size, age, still) {
+// A fast flash at contact, followed by the expanding shock wave.
+function explosion(ctx, age) {
+  const t = Math.min(1, age / .16);
+  const r = .4 + .85 * (1 - (1 - t) ** 3);
+  ctx.save();
+  ctx.globalAlpha = 1 - t;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.17, 0, tau);
+  ctx.lineWidth = .08 * (1 - t);
+  ctx.strokeStyle = white;
+  ctx.stroke();
+  ctx.globalAlpha = 1 - t ** 2;
+  ctx.scale(r, r);
+  for (const color of ['#ff3916', '#ffaf00', '#fff18b', white]) {
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const ray = i % 2 ? .51 : i % 4 ? .83 : 1.1;
+      ctx.lineTo(ray * Math.cos(i * tau / 24), ray * Math.sin(i * tau / 24));
+    }
+    ctx.closePath();
+    if (color === '#ff3916') {
+      ctx.strokeStyle = '#200b36';
+      ctx.lineWidth = .065;
+      ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.rotate(.12);
+    ctx.scale(.76, .76);
+  }
+  ctx.restore();
+}
+
+function trail(ctx, note, from, to, size, t) {
+  const hot = note.weapon === 'rocket' || note.weapon === 'bomb';
+  const tint = hot ? '#ff6416' : note.weapon === 'boomerang' ? '#10ffdb' : '#69ecff';
+  const span = Math.min(t, hot ? .36 : .25);
+  let prev = flight(note, from, to, size, t - span);
+  for (let i = 1; i <= 12; i++) {
+    const f = i / 12;
+    const next = flight(note, from, to, size, t - span * (1 - f));
+    const w = size * f * (hot ? .24 : .15);
+    ctx.globalAlpha = .8 * f;
+    line(ctx, prev.x, prev.y, next.x, next.y, w, tint);
+    line(ctx, prev.x, prev.y, next.x, next.y, w * .4, white);
+    prev = next;
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function projectile(ctx, effect, from, to, size, time) {
+  const { note, at, contact, still } = effect;
+  const id = note.weapon;
+  const age = time - contact;
+  const t = still ? 1 : Math.min(1, (time - at) / (contact - at));
+  const explosive = id === 'bomb' || id === 'rocket';
+  const returning = id === 'boomerang';
+  const pose = flight(note, from, to, size, t);
+
+  ctx.save();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  if (!still && age < 0) trail(ctx, note, from, to, size, t);
+  if (age < 0 || (!explosive && !returning && age < .105)) {
+    const recoil = still || age < 0 ? 0 : age / .105;
+    const bounce = id === 'glove' ? .87 : id === 'sword' ? 0 : .29;
+    ctx.globalAlpha = 1 - recoil ** 2;
+    sprite(ctx, weaponArt[id], pose.x, pose.y + size * bounce * recoil, size * pose.scale, pose.turn);
+  }
+  if (age >= 0) {
+    ctx.translate(to.x, to.y - (returning ? to.size * .31 : 0));
+    ctx.scale(size, size);
+    ctx.globalAlpha = 1;
+    if (explosive) explosion(ctx, still ? .04 : age);
+    else if (!still && age < .095) {
+      // Short, directional impact rays. The boomerang strikes the back of the head.
+      const p = age / .095;
+      for (let i = 0; i < 9; i++) {
+        ctx.rotate(tau / 9);
+        const start = .29 + .52 * p;
+        const end = start + (i % 2 ? .25 : .43) * (1 - p);
+        line(ctx, start, 0, end, 0, .11 * (1 - p), '#ff8100');
+        line(ctx, start, 0, end, 0, .06 * (1 - p), white);
+      }
+    }
+    ctx.globalAlpha = Math.max(0, 1 - age / .15);
+    sparks(ctx, 0, still ? 0 : age, gold);
+  }
+  ctx.restore();
+}
+
+export function continuous(ctx, effect, from, to, size, ring, time) {
+  const { note, at, contact, still } = effect;
   const id = note.weapon;
   const tool = id === 'chainsaw' || id === 'drill';
-  const side = note.lane ? -1 : 1;
-  const distance = Math.hypot(toX - fromX, toY - fromY) / size;
-  const end = distance - .24;
-  const time = still ? 0 : age;
+  const side = note.lane ? 1 : -1;
+  const age = still ? 0 : time - at;
+  const t = still ? 1 : Math.min(1, age / (contact - at));
+  const lift = 1 - (1 - t) ** 2;
+  const width = size * (from.scale + ((tool ? 1.22 : .94) - from.scale) * lift);
+  const endX = tool ? to.x + side * size * .38 : ring.x + side * size * .74;
+  const endY = tool ? to.y + size * .61 : ring.y - size * 1.38;
+  const x = from.x + (endX - from.x) * lift;
+  const y = from.y + (endY - from.y) * lift;
+  const distance = Math.hypot(to.x - x, to.y - y) / width;
+  const angle = Math.atan2(to.y - y, to.x - x);
+  const aim = angle + (id === 'tesla' ? 35 : 40) * Math.PI / 180;
+  const turn = from.turn + (aim - from.turn) * Math.min(1, lift * 2);
   ctx.save();
-  ctx.translate(fromX, fromY);
-  ctx.rotate(Math.atan2(toY - fromY, toX - fromX));
-  ctx.scale(size, size * side);
   ctx.lineJoin = ctx.lineCap = 'round';
-
-  if (note.length) {
-    if (tool) {
-      const vibration = Math.sin(time * 99);
-      const swing = .38 + .09 * Math.sin(time * 24);
-      ctx.save();
-      ctx.translate(end, 0);
-      ctx.rotate(swing);
-      sprite(ctx, weaponArt[id], -.54 + .04 * vibration, .035 * vibration, 1.2, .78);
-      ctx.restore();
-    } else {
-      stream(ctx, id, end, time);
-      const kick = id === 'rifle' ? -.08 * Math.sin(time * 90) : 0;
-      sprite(ctx, weaponArt[id], kick, 0, 1, .78);
-    }
-    sparks(ctx, end, time, id === 'tesla' ? '#1fffff' : gold);
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(width, width);
+  if (tool) {
+    const buzz = .04 * Math.sin(age * 106);
+    const swing = id === 'chainsaw' ? .15 * Math.sin(age * 22) : 0;
+    sprite(ctx, weaponArt[id], buzz, buzz * .53, 1, turn - angle + swing);
   } else {
-    const spin = id === 'shuriken' || id === 'boomerang';
-    const fly = spin || id === 'rocket' || id === 'bomb' || id === 'glove';
-    const progress = still ? 1 : 1 - Math.max(0, 1 - age / .085) ** 3;
-    const x = (end - (fly ? 0 : .28)) * progress;
-    const angle = spin ? time * 30 : .78 - (fly ? 0 : (1 - progress) * 1.4);
-    ctx.globalAlpha = Math.min(1, (.2 - age) / .08);
-    if (!still) {
-      line(ctx, x * .55, 0, x, 0, .15, '#ffb90066');
-      line(ctx, x * .7, 0, x, 0, .06, white);
-    }
-    sprite(ctx, weaponArt[id], x, 0, fly ? .92 : 1.12, angle);
-    if (progress > .85) sparks(ctx, end, time, gold);
+    const kick = id === 'rifle' && !still ? -.095 * (1 - age / riflePeriod % 1) * lift : 0;
+    stream(ctx, id, .49 + kick, distance * (t - .2) / .8, age);
+    sprite(ctx, weaponArt[id], kick, 0, 1, turn - angle);
   }
+  if (time >= contact) sparks(ctx, distance, age, id === 'tesla' ? '#1fffff' : gold);
   ctx.restore();
 }

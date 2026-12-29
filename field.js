@@ -1,5 +1,6 @@
 import { weaponArt } from './weapons.js';
-import { attack } from './attacks.js';
+import { continuous, projectile } from './attacks.js';
+import { travel } from './flight.js';
 import { Slime } from './slime.js';
 import { cast, sprite } from './cast.js';
 import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js';
@@ -12,6 +13,7 @@ const approach = 1.28;
 const farScale = .36;
 const clamp = n => Math.max(0, Math.min(1, n));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sameSpot = (a, b) => a === null || b === null || a === b;
 
 export function scaleCanvas(canvas) {
   const width = canvas.clientWidth;
@@ -81,6 +83,7 @@ export class Field {
       x: this.width / 2 + (this.x[lane] - this.width / 2) * scale,
       y: this.horizon + (this.target - this.horizon) * scale,
       scale,
+      turn: reduced.matches ? 0 : Math.sin(seconds * 6) * .08,
     };
   }
 
@@ -106,17 +109,25 @@ export class Field {
   }
 
   judge(event, time) {
-    if (event.type === 'hold') return;
-    if (event.type === 'hit') {
-      const { x, y, size } = this.position(event.target.lane);
-      const monster = cast[event.target.monster];
-      this.slime.burst(x, y, size * .78, monster.colors, time, !!event.note.length);
+    const effect = { ...event, at: time, still: reduced.matches };
+    if (event.type === 'hold' || (event.type === 'hit' && !event.note.length)) {
+      // The round has already advanced. Keep each defeated face until its own
+      // projectile lands, even when two fast taps share the center of the stage.
+      let delay = travel[event.note.weapon];
+      for (const prior of this.effects) {
+        if (prior.type === 'hit' && sameSpot(event.target.lane, prior.target.lane)) {
+          delay = Math.max(delay, prior.contact + .145 - time);
+        }
+      }
+      effect.contact = time + (effect.still ? 0 : delay);
+    } else if (event.type === 'hit') {
+      effect.contact = time;
     }
-    this.effects.push({ ...event, at: time });
+    this.effects.push(effect);
+    return (effect.contact ?? time) - time;
   }
 
-  shout(round, beat, entering, mouth) {
-    const target = round.targets[0];
+  shout(round, beat, entering, target, mouth) {
     if (target?.lane === null && beat >= this.nextShoutBeat && !entering && mouth) {
       // Only start a line if there is enough music left to finish reading it.
       if (beat + shoutBeats > round.notes.at(-1).beat) return;
@@ -158,50 +169,79 @@ export class Field {
   }
 
   arena(round, holds, time, beat) {
-    const { ctx, size, x, target, slime } = this;
+    const { ctx, size, slime } = this;
     const pulse = (1 - (beat - Math.floor(beat))) ** 3;
-    // Let drops shrink away before they reach the controls.
-    const floor = target - size * .7;
-    for (const note of holds) {
-      const victim = round.targetFor(note.lane);
+    const floor = this.target - size * .7;
+    const hits = this.effects.filter(e => e.type === 'hit' && time - e.contact < .19);
+    for (const hit of hits) {
+      if (time < hit.contact || hit.splashed) continue;
+      const pos = this.position(hit.target.lane);
+      slime.burst(pos.x, pos.y, pos.size * .78, cast[hit.target.monster].colors, hit.contact, !!hit.note.length);
+      hit.splashed = true;
+    }
+    for (const hold of holds) {
+      if (time < hold.contact) continue;
+      const victim = round.targetFor(hold.lane);
       const pos = this.position(victim.lane);
       slime.pour(pos.x, pos.y, pos.size * .69, cast[victim.monster].colors, time);
     }
     slime.draw(ctx, time, false, floor);
-    const hits = this.effects.filter(e => e.type === 'hit' && time - e.at < .2);
-    let mouth;
-    for (const victim of round.targets) {
-      const pos = this.position(victim.lane);
-      const recent = hits.findLast(e => e.target.lane === null || victim.lane === null || e.target.lane === victim.lane);
-      const enter = recent ? clamp((time - recent.at - .115) / .075) : 1;
-      if (!enter) continue;
-      const active = holds.some(n => round.targetFor(n.lane) === victim);
+
+    // On the return leg, the monster occludes the boomerang and its trail.
+    const drawShot = hit => {
+      const from = this.project(hit.lane, hit.note.time - hit.at);
+      projectile(ctx, hit, from, this.position(hit.target.lane), size, time);
+    };
+    const behind = hit => hit.note.weapon === 'boomerang' && time < hit.contact &&
+      time - hit.at > .74 * (hit.contact - hit.at);
+    for (const hit of hits) {
+      if (behind(hit)) drawShot(hit);
+    }
+
+    // Count the entrance of each successor from the previous contact in its slot.
+    let speaker, mouth;
+    const previous = [];
+    const drawTarget = (victim, active) => {
+      let enter = 1;
+      for (const hit of previous) {
+        if (sameSpot(victim.lane, hit.target.lane)) {
+          enter = Math.min(enter, clamp((time - hit.contact - .09) / .085));
+        }
+      }
+      if (!enter) return;
       const monster = cast[victim.monster];
       const tilt = active && !reduced.matches ? .055 * Math.sin(time * 67) : 0;
       const scale = reduced.matches ? 1 : (1 + pulse * .035) * (1 - (1 - enter) ** 2);
-      mouth = this.monster(active ? monster.hurt : monster.face, pos, scale, tilt,
+      speaker = victim;
+      mouth = this.monster(active ? monster.hurt : monster.face, this.position(victim.lane), scale, tilt,
         active ? monster.hurtMouth : monster.mouth);
-    }
+    };
     for (const hit of hits) {
-      const pos = this.position(hit.target.lane);
-      const age = time - hit.at;
-      const shrink = clamp((age - .08) / .085);
-      if (shrink < 1) {
-        this.monster(cast[hit.target.monster].hurt, pos, 1 - shrink ** 2,
-          reduced.matches ? 0 : hit.lane ? -.13 : .13);
+      const age = time - hit.contact;
+      if (age < 0) {
+        drawTarget(hit.target, false);
+      } else if (age < .14) {
+        const pos = this.position(hit.target.lane);
+        const shrink = clamp((age - .06) / .08);
+        const kick = hit.still ? 0 : Math.sin(Math.PI * age / .14);
+        pos.y += kick * pos.size * (hit.note.weapon === 'boomerang' ? .1 : -.04);
+        this.monster(cast[hit.target.monster].hurt, pos, 1 - shrink ** 2, kick * (hit.lane ? -.15 : .15));
       }
+      previous.push(hit);
+    }
+    for (const victim of round.targets) {
+      drawTarget(victim, holds.some(h => time >= h.contact && round.targetFor(h.lane) === victim));
     }
     slime.draw(ctx, time, true, floor);
+    this.shout(round, beat, hits.length > 0, speaker, mouth);
     for (const hit of hits) {
-      if (hit.note.length) continue;
-      const pos = this.position(hit.target.lane);
-      attack(ctx, hit.note, x[hit.lane], target, pos.x, pos.y, size, time - hit.at, reduced.matches);
+      if (!hit.note.length && !behind(hit)) drawShot(hit);
     }
-    for (const note of holds) {
-      const pos = this.position(round.targetFor(note.lane).lane);
-      attack(ctx, note, x[note.lane], target, pos.x, pos.y, size, Math.max(0, time - note.time), reduced.matches);
+    for (const hold of holds) {
+      const pos = this.position(round.targetFor(hold.lane).lane);
+      const from = this.project(hold.lane, hold.note.time - hold.at);
+      continuous(ctx, hold, from, pos, size, this.project(hold.lane, 0), time);
     }
-    this.shout(round, beat, hits.length > 0, mouth);
   }
 
   lane(lane, phase, secondsPerBeat, down) {
@@ -318,10 +358,11 @@ export class Field {
     for (let lane = 0; lane < 2; lane++) this.lane(lane, phase, round.secondsPerBeat, down[lane]);
     ctx.fillStyle = '#bcb3ff80';
     ctx.fillRect(width / 2 - 1, horizon, 2, height - horizon);
-    this.effects = this.effects.filter(e => time - e.at < .42);
-    const holds = round.notes.filter(n => n.state === 'holding');
+    this.effects = this.effects.filter(e => e.type === 'hold' ? e.note.state === 'holding'
+      : time - e.at < .42 || (e.type === 'hit' && time - e.contact < .19));
+    const holds = this.effects.filter(e => e.type === 'hold');
     // Draw streams over held tails but behind upcoming weapons.
-    for (const note of holds) {
+    for (const { note } of holds) {
       this.tail(note, this.project(note.lane, 0), time);
     }
     this.arena(round, holds, time, beat);
@@ -333,21 +374,24 @@ export class Field {
       const head = this.project(note.lane, dt);
       const diameter = size * head.scale;
       if (note.length) this.tail(note, head, time);
-      sprite(ctx, weaponArt[note.weapon], head.x, head.y, diameter, reduced.matches ? 0 : Math.sin(dt * 6) * .08);
+      sprite(ctx, weaponArt[note.weapon], head.x, head.y, diameter, head.turn);
       if (note.length && head.scale > .5) {
         text(ctx, labels.hold, head.x, head.y - diameter * .56, diameter * .19, yellow, -.06, laneTextWidth * head.scale);
       }
     }
-    for (const note of holds) {
+    for (const { note, contact } of holds) {
       const cx = x[note.lane];
-      // A contact tool moves up to the monster, leaving its control in the ring.
-      if (note.weapon === 'chainsaw' || note.weapon === 'drill') {
-        sprite(ctx, weaponArt[note.weapon], cx, target, size * .91);
+      // A contact tool leaves a small control icon after it reaches the monster.
+      if (time >= contact && (note.weapon === 'chainsaw' || note.weapon === 'drill')) {
+        ctx.globalAlpha = .65;
+        sprite(ctx, weaponArt[note.weapon], cx, target, size * .56);
+        ctx.globalAlpha = 1;
       }
       ring(ctx, cx, target, size * .61, yellow, size * .05, clamp((time - note.time) / (note.end - note.time)));
     }
     for (const { type, lane, at, grade } of this.effects) {
       const age = time - at;
+      if (type === 'hold' || age >= .42) continue;
       const hit = type === 'hit';
       const perfect = grade === 'perfect';
       ctx.globalAlpha = clamp((.42 - age) / .14);
@@ -356,8 +400,8 @@ export class Field {
         hit ? (perfect ? yellow : '#fff') : '#ff7699', -.1, laneTextWidth);
       ctx.globalAlpha = 1;
     }
-    for (const note of holds) {
-      text(ctx, labels.hold, x[note.lane], target - size * .76, size * .22, yellow, -.06, laneTextWidth);
+    for (const { note } of holds) {
+      text(ctx, labels.hold, x[note.lane], target + size * .85, size * .22, yellow, -.06, laneTextWidth);
     }
     const remaining = round.notes[0].beat - beat;
     if (remaining > .2) {

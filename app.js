@@ -218,8 +218,8 @@ function updateHud() {
 }
 
 function judgement(event) {
-  field.judge(event, currentTime);
-  audio.attack(event);
+  const travelTime = field.judge(event, currentTime);
+  audio.attack(event, travelTime);
   if (event.type === 'hit') {
     const id = cast[event.target.monster].id;
     if (!saved.kills[id]) unlocked++;

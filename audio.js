@@ -92,9 +92,9 @@ export class AudioPlayer {
     return this.context.currentTime - this.origin;
   }
 
-  effect(key, volume) {
+  effect(key, volume, delay = 0) {
     if (!this.buffers[key]) return;
-    const sound = this.play(key, volume);
+    const sound = this.play(key, volume, 0, this.context.currentTime + delay);
     this.effects.add(sound);
     sound.node.onended = () => this.effects.delete(sound);
     return sound;
@@ -109,7 +109,7 @@ export class AudioPlayer {
     this.effects.delete(sound);
   }
 
-  attack({ type, note, lane }) {
+  attack({ type, note, lane }, travelTime) {
     if (type === 'hold') {
       // Keep the sample in sync even if the player unmutes midway through.
       this.holds[lane] = this.effect(note.weapon, .6);
@@ -120,7 +120,8 @@ export class AudioPlayer {
       }
       if (type === 'hit' && !this.muted) {
         if (note.length) this.effect('smash', .38);
-        else this.effect(note.weapon, .76);
+        // The rocket sample includes its launch. The bomb starts with the explosion.
+        else this.effect(note.weapon, .76, note.weapon === 'bomb' ? travelTime : 0);
       }
     }
   }
