@@ -1,7 +1,7 @@
 export default {
   name: 'English',
   language: 'Language',
-  description: 'Smash AI slop to the beat! Two lanes, 15 monsters and three difficulty levels.',
+  description: 'Smash AI slop to the beat! Tap to swing a hammer, hold to rev a chainsaw and unlock all 16 weapons. Yes, even the frying pan.',
   best: 'Best',
   play: 'Play',
   difficulty: 'Difficulty',
