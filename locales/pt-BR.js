@@ -14,7 +14,7 @@ export default {
   unmute: 'Ligar o som',
   close: 'Fechar',
   help: 'Como jogar',
-  intro: 'Cada monstro tem três vidas e perde uma por acerto.',
+  intro: 'Cada monstro tem três corações. Um toque tira um. Quanto mais tempo você segurar, mais dano vai causar.',
   tap: 'Toque',
   tapHint: 'Quando o aro da arma se alinhar com o círculo, toque nesse lado. Uma linha amarela liga duas armas? Toque nos dois lados ao mesmo tempo.',
   hold: 'Toque e segure',

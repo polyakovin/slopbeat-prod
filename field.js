@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { continuous, projectile } from './attacks.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { travel } from './flight.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { monsterLives } from './rhythm.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { Slime } from './slime.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { cast, sprite } from './cast.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { weaponArt } from './weapons.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { continuous, projectile } from './attacks.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { travel } from './flight.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { monsterLives } from './rhythm.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { Slime } from './slime.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { cast, sprite } from './cast.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -60,7 +60,7 @@ function hearts(ctx, x, y, size, lives) {
   ctx.scale(size, size);
   ctx.lineJoin = 'round';
   for (let i = 0; i < monsterLives; i++) {
-    const full = i < lives;
+    const amount = clamp(lives - i);
     ctx.save();
     ctx.translate((i - (monsterLives - 1) / 2) * 1.23, 0);
     ctx.beginPath();
@@ -71,12 +71,19 @@ function hearts(ctx, x, y, size, lives) {
     ctx.strokeStyle = ink;
     ctx.lineWidth = .25;
     ctx.stroke();
-    ctx.fillStyle = full ? '#ff205b' : '#27204d';
+    ctx.fillStyle = amount ? '#ff205b' : '#27204d';
     ctx.fill();
-    ctx.strokeStyle = full ? '#fff1cf' : '#9b91d2';
+    if (amount > 0 && amount < 1) {
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#27204d';
+      ctx.fillRect(-.5, -.5, 1, .96 - .88 * amount);
+      ctx.restore();
+    }
+    ctx.strokeStyle = amount ? '#fff1cf' : '#9b91d2';
     ctx.lineWidth = .068;
     ctx.stroke();
-    if (full) {
+    if (amount > .85) {
       ctx.fillStyle = 'white';
       ctx.beginPath();
       ctx.arc(-.235, -.215, .09, 0, 2 * pi);
@@ -311,8 +318,10 @@ export class Field {
       const attacks = hits.filter(h => h.target.id === victim.id);
       const impact = attacks.findLast(h => time >= h.contact);
       const pending = attacks.find(h => time < h.contact);
-      const lives = impact ? impact.lives : pending ? pending.lives + 1 : victim.lives;
-      const active = holds.some(h => time >= h.contact && h.target.id === victim.id);
+      const hold = holds.find(h => h.target.id === victim.id);
+      const active = hold && time >= hold.contact;
+      const lives = impact?.lives ?? pending?.beforeLives ??
+        (hold && !active ? hold.beforeLives : victim.lives);
       const pos = this.position(victim.lane);
       const monster = cast[victim.monster];
       const age = impact ? time - impact.contact : 0;

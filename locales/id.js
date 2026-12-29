@@ -14,7 +14,7 @@ export default {
   unmute: 'Nyalakan suara',
   close: 'Tutup',
   help: 'Cara main',
-  intro: 'Tiap monster punya tiga nyawa. Tiap serangan yang kena mengurangi satu nyawa.',
+  intro: 'Tiap monster punya tiga hati. Sekali ketuk, satu hati hilang. Makin lama kamu menekan, makin banyak hati yang terkuras.',
   tap: 'Ketuk',
   tapHint: 'Saat cincin senjata pas di lingkaran, ketuk sisi itu. Ada garis kuning di antara dua senjata? Ketuk kedua sisi sekaligus.',
   hold: 'Tahan',

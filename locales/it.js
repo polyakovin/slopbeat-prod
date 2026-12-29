@@ -14,7 +14,7 @@ export default {
   unmute: 'Attiva audio',
   close: 'Chiudi',
   help: 'Come si gioca',
-  intro: 'Ogni mostro ha tre vite. Ne perde una per colpo a segno.',
+  intro: 'Ogni mostro ha tre cuori. Un tocco gliene toglie uno. Più a lungo tieni premuto, più danni infliggi.',
   tap: 'Tocco',
   tapHint: 'Quando l’anello dell’arma coincide con il cerchio, tocca quel lato. Una linea gialla unisce due armi? Tocca i due lati insieme.',
   hold: 'Tocco prolungato',

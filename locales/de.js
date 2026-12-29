@@ -14,7 +14,7 @@ export default {
   unmute: 'Ton einschalten',
   close: 'Schließen',
   help: 'So geht’s',
-  intro: 'Jedes Monster hat drei Herzen. Pro Treffer verliert es eins.',
+  intro: 'Jedes Monster hat drei Herzen. Ein Tipp kostet es eins. Längeres Halten erhöht den Schaden.',
   tap: 'Tippen',
   tapHint: 'Tippe auf die Seite, auf der sich der Ring um die Waffe und der Zielkreis decken. Gelbe Linie zwischen den Waffen? Tippe auf beide Seiten gleichzeitig.',
   hold: 'Halten',

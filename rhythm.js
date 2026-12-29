@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { holdWeapons, tapWeapons } from './weapons.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
-import { cast } from './cast.js?v=7cfc726b876f9d98d07c86614fe8c3951a026262';
+import { bars } from './hityao.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { holdWeapons, tapWeapons } from './weapons.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { cast } from './cast.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
 
 export const monsterLives = 3;
 
@@ -46,6 +46,7 @@ export function makeChart(difficulty, beats = Infinity, available, patterns = ba
 // Leave hits exactly on either boundary valid despite floating-point rounding.
 const epsilon = 1e-7;
 const lateTapGrace = .080;
+const holdWindup = .100;
 const pending = note => note.state === 'waiting' || note.state === 'holding';
 const points = (base, combo) => Math.round(base * (1 + Math.min(10, Math.floor(combo / 10)) / 10));
 
@@ -158,7 +159,11 @@ export class Round {
     note.state = 'holding';
     note.grade = grade;
     this.#prepareTargets();
-    this.onEvent({ type: 'hold', note, lane, grade, target: this.targetFor(lane) });
+    const target = this.targetFor(lane);
+    // Replaying a suspended hold must keep its original damage budget.
+    note.startLives ??= target.lives;
+    note.drainStart = Math.max(note.time, time + holdWindup);
+    this.onEvent({ type: 'hold', note, lane, grade, target, beforeLives: target.lives });
   }
 
   release(lane, time) {
@@ -176,12 +181,25 @@ export class Round {
       if (note.time > time) break;
       if (note.state === 'waiting' && note.time + this.level.late < time - epsilon) {
         due.push({ note, at: note.time + this.level.late, grade: null });
-      } else if (note.state === 'holding' && note.end <= time + epsilon) {
-        due.push({ note, at: note.end, grade: note.grade });
+      } else if (note.state === 'holding') {
+        if (note.end <= time + epsilon) due.push({ note, at: note.end, grade: note.grade });
+        else if (time > note.drainStart) this.#drain(note, time);
       }
     }
     due.sort((a, b) => a.at - b.at);
     for (const {note, grade, at} of due) this.#resolve(note, grade, at);
+  }
+
+  #drain(note, time) {
+    // Fit the windup into the first beat, then follow the song clock exactly.
+    const firstBeat = note.time + this.secondsPerBeat;
+    const beats = time < firstBeat
+      ? (time - note.drainStart) / (firstBeat - note.drainStart)
+      : (time - note.time) / this.secondsPerBeat;
+    const target = this.targetFor(note.lane);
+    // Spread the remaining health over the tail so it cannot hit the next monster.
+    const damage = Math.min(note.startLives, note.length) * beats / note.length;
+    target.lives = Math.min(target.lives, note.startLives - damage);
   }
 
   suspend() {
@@ -199,9 +217,12 @@ export class Round {
   #resolve(note, grade, deadline) {
     const expiredAt = grade ? undefined : deadline;
     const target = this.targetFor(note.lane);
+    const beforeLives = target.lives;
     let survivor;
     if (grade) {
-      target.lives--;
+      // A release on a beat boundary can leave a floating-point sliver.
+      const remaining = note.length ? note.startLives - note.length : beforeLives - 1;
+      target.lives = remaining > epsilon ? remaining : 0;
       if (!target.lives) {
         this.targets = this.targets.filter(t => t !== target);
         survivor = this.targets[0];
@@ -230,6 +251,6 @@ export class Round {
     this.#prepareTargets();
     // The next hit may land before this one's animation has finished.
     this.onEvent({ type: note.state, note, lane: note.lane, grade, target, survivor, expiredAt,
-      lives: target.lives, defeated: target.lives === 0 });
+      beforeLives, lives: target.lives, defeated: target.lives === 0 });
   }
 }

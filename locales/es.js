@@ -14,7 +14,7 @@ export default {
   unmute: 'Activar sonido',
   close: 'Cerrar',
   help: 'Cómo jugar',
-  intro: 'Cada monstruo tiene tres vidas. Pierde una por acierto.',
+  intro: 'Cada monstruo tiene tres corazones. Un toque le quita uno. Cuanto más tiempo mantengas pulsado, más daño harás.',
   tap: 'Toque',
   tapHint: 'Cuando el círculo del arma coincida con el aro, toca ese lado. ¿Una línea amarilla une dos armas? Toca ambos lados a la vez.',
   hold: 'Toque largo',

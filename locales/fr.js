@@ -14,7 +14,7 @@ export default {
   unmute: 'Activer le son',
   close: 'Fermer',
   help: 'Comment jouer',
-  intro: 'Chaque monstre a trois vies. Il en perd une par coup réussi.',
+  intro: 'Chaque monstre a trois cœurs. Un appui bref lui en enlève un. Plus tu maintiens le doigt appuyé, plus tu fais de dégâts.',
   tap: 'Appui simple',
   tapHint: 'Quand l’anneau de l’arme recouvre le cercle, tape de ce côté. Un trait jaune relie deux armes ? Tape des deux côtés à la fois.',
   hold: 'Appui long',

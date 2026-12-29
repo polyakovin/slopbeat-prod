@@ -14,7 +14,7 @@ export default {
   unmute: 'Unmute',
   close: 'Close',
   help: 'How to play',
-  intro: 'Monsters start with three hearts and lose one per hit.',
+  intro: 'Each monster has three hearts. A tap takes one. The longer you hold, the more damage you deal.',
   tap: 'Tap',
   tapHint: 'When the weapon’s ring lines up with the target, tap that side. Yellow line between weapons? Tap both sides at once.',
   hold: 'Hold',
