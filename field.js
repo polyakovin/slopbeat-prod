@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { continuous, projectile } from './attacks.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { travel } from './flight.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { countInBeats, monsterLives } from './rhythm.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { Slime } from './slime.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { cast, sprite } from './cast.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { weaponArt } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { continuous, projectile } from './attacks.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { travel } from './flight.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { Slime } from './slime.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { cast, sprite } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -352,7 +352,7 @@ export class Field {
     }
   }
 
-  lane(lane, phase, secondsPerBeat, down, ready, onBeat, time) {
+  lane(lane, beat, timing, down, ready, onBeat, time) {
     const { ctx, width, height, x, laneWidth, target, size, horizon } = this;
     const color = colors[lane];
     const center = x[lane];
@@ -375,7 +375,9 @@ export class Field {
     glow.addColorStop(1, color + '18');
     ctx.fillStyle = glow;
     ctx.fill();
-    for (let dt = (1 - phase) * secondsPerBeat; dt <= approach; dt += secondsPerBeat) {
+    for (let next = Math.floor(beat) + 1; ; next++) {
+      const dt = timeAt(timing, next) - time;
+      if (dt > approach) break;
       const { y, scale } = this.project(lane, dt);
       ctx.fillStyle = color + '66';
       ctx.fillRect(mid, y, span * scale, 2 * scale);
@@ -487,14 +489,13 @@ export class Field {
     const laneTextWidth = this.laneWidth * .8;
     ctx.clearRect(0, 0, width, height);
     const beat = round.beatAt(time);
-    const phase = beat - Math.floor(beat);
     this.backdrop();
     for (let lane = 0; lane < 2; lane++) {
       const note = round.activeNote(lane, time);
       const ready = note?.state === 'waiting';
       const onBeat = ready && Math.abs(note.time - time) <= round.level.perfect;
       if (ready) this.feedback[lane] = null;
-      this.lane(lane, phase, round.secondsPerBeat, down[lane], ready, onBeat, time);
+      this.lane(lane, beat, round.timing, down[lane], ready, onBeat, time);
     }
     ctx.fillStyle = '#bcb3ff80';
     ctx.fillRect(width / 2 - 1, height * .39, 2, height * .61);

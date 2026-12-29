@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { holdWeapons, tapWeapons } from './weapons.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { cast } from './cast.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { bars } from './hityao.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { holdWeapons, tapWeapons } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { cast } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
 
 export const monsterLives = 3;
 export const countInBeats = 3;
@@ -10,6 +10,24 @@ const levels = {
   normal: { column: 1, early: .245, late: .200, perfect: .080, release: .140 },
   hard:   { column: 2, early: .230, late: .180, perfect: .065, release: .115 },
 };
+
+// For recordings with tempo drift, interpolate between measured [beat, second]
+// pairs. Read the same segments in reverse to get the pulse at playback time.
+function interpolate(markers, value, from, to) {
+  let i = 1;
+  while (i < markers.length - 1 && value > markers[i][from]) i++;
+  const a = markers[i - 1], b = markers[i];
+  const fraction = (value - a[from]) / (b[from] - a[from]);
+  return a[to] + fraction * (b[to] - a[to]);
+}
+
+export function timeAt({ markers, offset, secondsPerBeat }, beat) {
+  return markers ? interpolate(markers, beat, 0, 1) : offset + beat * secondsPerBeat;
+}
+
+export function beatAt({ markers, offset, secondsPerBeat }, time) {
+  return markers ? interpolate(markers, time, 1, 0) : (time - offset) / secondsPerBeat;
+}
 
 export function makeChart(difficulty, beats = Infinity, available, patterns = bars) {
   const { column } = levels[difficulty];
@@ -64,20 +82,20 @@ export class Round {
   #gap = null;
   #expiredAt = [-Infinity, -Infinity];
 
-  constructor(chart, { secondsPerBeat, offset }, difficulty, onEvent = () => {}) {
-    this.secondsPerBeat = secondsPerBeat;
-    this.offset = offset;
+  constructor(chart, timing, difficulty, onEvent = () => {}) {
+    this.timing = timing;
+    this.secondsPerBeat = timing.secondsPerBeat;
     this.level = levels[difficulty];
     this.onEvent = onEvent;
     // The chart supplies a spawn order. Missing a weapon never skips a monster.
     this.#monsters = chart.map(note => note.monster);
     this.notes = chart.map(({ monster, ...note }) => ({
       ...note,
-      time: offset + note.beat * secondsPerBeat,
-      end: offset + (note.beat + note.length) * secondsPerBeat,
+      time: timeAt(timing, note.beat),
+      end: timeAt(timing, note.beat + note.length),
       state: 'waiting',
     }));
-    this.startTime = -countInBeats * secondsPerBeat;
+    this.startTime = -countInBeats * this.secondsPerBeat;
     this.#prepareTargets();
   }
 
@@ -113,7 +131,7 @@ export class Round {
   }
 
   beatAt(time) {
-    return (time - this.offset) / this.secondsPerBeat;
+    return beatAt(this.timing, time);
   }
 
   get accuracy() {
@@ -194,10 +212,10 @@ export class Round {
 
   #drain(note, time) {
     // Fit the windup into the first beat, then follow the song clock exactly.
-    const firstBeat = note.time + this.secondsPerBeat;
+    const firstBeat = timeAt(this.timing, note.beat + 1);
     const beats = time < firstBeat
       ? (time - note.drainStart) / (firstBeat - note.drainStart)
-      : (time - note.time) / this.secondsPerBeat;
+      : this.beatAt(time) - note.beat;
     const target = this.targetFor(note.lane);
     // Spread the remaining health over the tail so it cannot hit the next monster.
     const damage = Math.min(note.startLives, note.length) * beats / note.length;

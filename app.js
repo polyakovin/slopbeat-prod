@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { makeChart, Round } from './rhythm.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { songs } from './songs.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { inventory, recordsFor, spin } from './rewards.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { openMachine, disc } from './machine.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { cast, loadCast, sprite } from './cast.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { loadWeapons } from './weapons.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { languages, selectLanguage } from './i18n.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { AudioPlayer } from './audio.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { Slime } from './slime.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
-import { Field, scaleCanvas } from './field.js?v=360f2781f4ba501b13840cdbd02e4e756752ac13';
+import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { beatAt, makeChart, Round } from './rhythm.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { songs } from './songs.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { inventory, recordsFor, spin } from './rewards.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { openMachine, disc } from './machine.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { cast, loadCast, sprite } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { loadWeapons } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { languages, selectLanguage } from './i18n.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { AudioPlayer } from './audio.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { Slime } from './slime.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { Field, scaleCanvas } from './field.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -343,7 +343,7 @@ async function launch(newRound) {
       field = new Field($('#field'), t);
       const { available, song } = inventory(saved);
       const { timing, bars } = songs[song];
-      const beats = (audio.duration - timing.offset) / timing.secondsPerBeat;
+      const beats = beatAt(timing, audio.duration);
       const chart = makeChart(saved.difficulty, beats, available, bars);
       round = new Round(chart, timing, saved.difficulty, judgement);
       offset = round.startTime;
