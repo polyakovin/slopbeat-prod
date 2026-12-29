@@ -3,6 +3,9 @@ const address = new URL(location.href);
 if (current && address.searchParams.get('v') === current) {
   address.searchParams.delete('v');
   history.replaceState(history.state, '', address);
+  // The versioned navigation does not replace the cached document at '/'.
+  // Refresh that entry as well, including for visits predating this launcher.
+  fetch(address, { cache: 'reload' }).catch(() => {});
 }
 
 let checking = false;
@@ -31,7 +34,7 @@ async function refresh(allowed) {
 }
 
 if (!await refresh(() => true)) {
-  const { canRefresh } = await import('./app.js?v=ae48b54e72fd75a67cadb6ab6e658398000eddd0');
+  const { canRefresh } = await import('./app.js?v=d363260cd49b735824e0d6f3c6868e4af4c00918');
   if (current) {
     const checkMenu = () => refresh(() => !document.hidden && canRefresh());
     document.addEventListener('visibilitychange', checkMenu);
