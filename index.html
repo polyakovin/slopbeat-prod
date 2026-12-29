@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090933">
-  <meta name="description" content="Разнеси нейрослоп в ритм музыки! Две дорожки, 15 чудищ и 48 секунд на рекорд.">
+  <meta name="description" content="Smash AI slop to the beat! Two lanes, 15 monsters and three difficulty levels.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,6 +28,7 @@
   </symbol>
   <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.5q3 3.5 0 7M19 5q6.5 7 0 14"/></symbol>
   <symbol id="muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g stroke-width="1.95"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.2" ry="9.7"/><path d="M3 9h18M3 15h18"/></g></symbol>
   <symbol id="help" viewBox="0 0 24 24"><path d="M7 8a5.1 4.8 0 0 1 10.2 0c0 4.4-5.2 3.5-5.2 7M12 20h.01" stroke-width="3.6"/></symbol>
   <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4.5v15q5-1.5 10 1 5-2.5 10-1v-15Q16 3 12 6v14" stroke-width="2.4"/><path d="M5.5 9 9 9.5M5.5 13 9 13.5M15 9.5l3.5-.5M15 13.5l3.5-.5" stroke-width="1.6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M5 3.5Q5 1 7.6 2.5L22 10.6Q24 12 22 13.4L7.6 21.5Q5 23 5 20.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.8"/></symbol>
@@ -41,12 +42,15 @@
   <symbol id="star" viewBox="0 0 50 50"><path d="M26 0Q28 21 50 25Q28 28 24 50Q21 28 0 25Q22 22 26 0Z"/></symbol>
 </svg>
 <main id="app">
-  <div id="menu">
+  <img class="backdrop wide" src="./assets/art/skyline.webp" alt="">
+  <img class="backdrop tall" src="./assets/art/portrait.webp" alt="">
+  <div id="menu" hidden>
     <header class="toolbar">
-      <div class="record"><svg aria-hidden="true"><use href="#cup"/></svg><div>Рекорд<strong id="record">0</strong></div></div>
+      <div class="record"><svg aria-hidden="true"><use href="#cup"/></svg><div><span data-text="best"></span><strong id="record">0</strong></div></div>
       <div class="tools">
-        <button class="circle sound" aria-label="Выключить звук"><svg><use href="#speaker"/></svg></button>
-        <button class="circle" id="helpBtn" aria-label="Как играть"><svg><use href="#help"/></svg></button>
+        <button class="circle" id="languageBtn" data-label="language" aria-haspopup="dialog"><svg><use href="#globe"/></svg></button>
+        <button class="circle sound"><svg><use href="#speaker"/></svg></button>
+        <button class="circle" id="helpBtn" data-label="help"><svg><use href="#help"/></svg></button>
       </div>
     </header>
     <section class="cover" aria-label="Slop Beat">
@@ -67,35 +71,35 @@
         <img class="villain cat" src="./assets/art/banana.webp" alt="" draggable="false">
       </div>
       <div class="menu-actions">
-        <button id="playBtn" class="primary"><svg><use href="#play"/></svg><span>Играть</span></button>
+        <button id="playBtn" class="primary"><svg><use href="#play"/></svg><span data-text="play"></span></button>
         <div class="row">
-          <button class="minor" id="levelBtn" aria-label="Сложность" aria-haspopup="dialog"><i class="bars"><i></i><i></i><i></i></i><span id="difficulty">Обычная</span></button>
-          <button class="minor" id="galleryBtn" hidden><svg><use href="#book"/></svg>Слопедия</button>
+          <button class="minor" id="levelBtn" data-label="difficulty" aria-haspopup="dialog"><i class="bars"><i></i><i></i><i></i></i><span id="difficulty"></span></button>
+          <button class="minor" id="galleryBtn" hidden><svg><use href="#book"/></svg><span data-text="gallery"></span></button>
         </div>
       </div>
     </section>
   </div>
-  <section id="game" hidden aria-label="Раунд">
+  <section id="game" hidden data-label="round">
     <div class="board">
       <div class="hud">
-        <div><small>Очки</small><strong id="score">0</strong></div>
-        <div class="combo"><small>Комбо</small><strong id="combo">×0</strong></div>
+        <div><small data-text="score"></small><strong id="score">0</strong></div>
+        <div class="combo"><small data-text="combo"></small><strong id="combo">×0</strong></div>
         <div class="tools">
-          <button class="circle sound" aria-label="Выключить звук"><svg><use href="#speaker"/></svg></button>
-          <button class="circle" id="pauseBtn" aria-label="Пауза"><svg><use href="#pause"/></svg></button>
+          <button class="circle sound"><svg><use href="#speaker"/></svg></button>
+          <button class="circle" id="pauseBtn" data-label="pause"><svg><use href="#pause"/></svg></button>
         </div>
         <div class="track"><div id="progress"></div></div>
       </div>
       <canvas id="field" aria-hidden="true"></canvas>
       <div class="pads">
-        <button class="pad" aria-label="Левая зона"><svg><use href="#bolt"/></svg><kbd>F</kbd></button>
-        <button class="pad" aria-label="Правая зона"><svg><use href="#bolt"/></svg><kbd>J</kbd></button>
+        <button class="pad" data-label="left"><svg><use href="#bolt"/></svg><kbd>F</kbd></button>
+        <button class="pad" data-label="right"><svg><use href="#bolt"/></svg><kbd>J</kbd></button>
       </div>
     </div>
   </section>
   <dialog id="popup" aria-labelledby="dialogTitle">
     <div class="panel">
-      <header><h2 id="dialogTitle"></h2><button class="circle" id="closeBtn" aria-label="Закрыть"><svg><use href="#close"/></svg></button></header>
+      <header><h2 id="dialogTitle"></h2><button class="circle" id="closeBtn" data-label="close"><svg><use href="#close"/></svg></button></header>
       <div id="contents"></div>
     </div>
   </dialog>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g transform="translate(1 3) rotate(-40 64 64)" stroke="#100a26" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <g id="raygun">
+        <path fill="#74f6c8" d="M33 64Q36 74 23 95Q34 104 51 103L48 65Z"/>
+        <path fill="none" d="M45 78Q67 96 66 65H44Z"/>
+        <path fill="#ff3185" d="M25 46L19 32Q39 29 55 43L44 61 8 63 20 49Z"/>
+        <path fill="#ff3e85" d="M7 57L36 43Q58 31 73 45V72Q57 83 37 73L7 63Z"/>
+        <path fill="#9df316" d="M93 51H112L122 43 121 54 134 57 121 63 124 74 112 66H93Z"/>
+        <rect x="67" y="48" width="35" height="21" rx="8" fill="#ff308e"/>
+        <rect x="60" y="34" width="16" height="49" rx="8" fill="#59f1e6"/>
+        <rect x="82" y="41" width="12" height="35" rx="6" fill="#59f1e6"/>
+      </g>
+    </defs>
+    <use href="#raygun" stroke="#eaffff" stroke-width="10"/>
+    <use href="#raygun" stroke-width="6"/>
+    <g stroke="none">
+      <path fill="#bf1666" d="M19 64L46 66 57 59V73Q49 76 39 71ZM23 35Q34 35 41 38L27 42Z"/>
+      <path fill="#06adbe" d="M63 61H73V75C73 82 63 82 63 75ZM85 61H91V70C91 74 85 74 85 70ZM39 76L44 78 48 100 41 99Z"/>
+      <path fill="#fff" d="M105 56L115 55 118 52 117 57 127 58 117 60 119 65 114 61 105 61Z"/>
+    </g>
+    <circle cx="40" cy="58" r="12" fill="#fcff34" stroke-width="5"/>
+    <circle cx="40" cy="58" r="6" fill="#a3ef18" stroke-width="2"/>
+    <path d="M18 57L26 53M68 42V53M88 49V54M36 55L39 53M50 43H54" stroke="#fff" stroke-width="4"/>
+    <path d="M36 86L45 89M34 93L45 96" stroke-width="3"/>
+  </g>
+</svg>

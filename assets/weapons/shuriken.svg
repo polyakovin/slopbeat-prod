@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="star" fill-rule="evenodd" d="M79 10Q65 22 75 39L89 46L99 42L96 52L118 79Q106 65 89 75L82 89L86 99L76 96L49 118Q63 106 53 89L39 82L29 86L32 76L10 49Q22 63 39 53L46 39L42 29L52 32ZM56 64A8 8 0 1 0 72 64A8 8 0 1 0 56 64Z"/>
+    <g id="edge">
+      <path fill="#fff" d="M45 32L53 35L70 21L60 44L44 52L49 39Z"/>
+      <path fill="#4abfff" d="M56 47L68 27L70 38L74 47L63 48Z"/>
+      <path stroke="#100a26" stroke-width="3" fill="none" d="M51 38L55 39L60 33"/>
+    </g>
+  </defs>
+  <use href="#star" stroke="#eaffff" stroke-width="10"/>
+  <use href="#star" stroke="#100a26" stroke-width="6" fill="#a6faff"/>
+  <use href="#edge"/><use href="#edge" transform="rotate(90 64 64)"/>
+  <use href="#edge" transform="rotate(180 64 64)"/><use href="#edge" transform="rotate(270 64 64)"/>
+  <path stroke="#100a26" stroke-width="5" fill="#abff26" fill-rule="evenodd" d="M49 49L70 43L79 49L85 70L79 79L58 85L49 79L43 58ZM56 64A8 8 0 1 0 72 64A8 8 0 1 0 56 64Z"/>
+  <path fill="#00b980" d="M51 75Q74 84 77 59L82 69L77 77L58 82Z"/>
+  <path stroke="white" stroke-width="4" d="M51 58L54 53L65 50"/>
+</svg>

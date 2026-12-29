@@ -1,44 +1,5 @@
-// One row per bar, eight slots per bar. l/r tap, L2/R2 hold for two beats,
-// x hits both lanes. Each column is a complete arrangement.
-const intro = [
-  // Easy        Normal      Hard
-  ['l...r...', 'l...r...', 'l...r...'],
-  ['l...r...', 'l.r...l.', 'l.r.l.r.'],
-  ['L2......', 'R2....l.', 'L2....r.'],
-];
-
-const phrases = [
-  // Call and response
-  ['r...l...', 'r.l.r...', 'r..lr.l.'],
-  ['r...l...', 'l.r.l...', 'l..rl.r.'],
-  ['R2......', 'R2....l.', 'R2..l.r.'],
-  ['l...r...', 'l...r.l.', 'l..rlr..'],
-
-  // Offbeats
-  ['l.r...l.', 'r..lr.l.', 'x..lr.l.'],
-  ['r.l...r.', 'l..rl.r.', 'x..rl.r.'],
-  ['l...R1..', 'L1..r.l.', 'L2.r..x.'],
-  ['l...r...', 'r.l...r.', 'R2.l..x.'],
-
-  // Breakdown
-  ['L3......', 'L3......', 'L3..r.r.'],
-  ['r...r...', 'r...r.l.', 'x...r.l.'],
-  ['R3......', 'R3......', 'R3..l.l.'],
-  ['l...l...', 'l...l.r.', 'x...l.r.'],
-
-  // Reprise
-  ['r.l...r.', 'r.l.r.l.', 'r.lr..x.'],
-  ['l.r...l.', 'r..lr.l.', 'l.rl..x.'],
-  ['R2....l.', 'R2....l.', 'R2.l.l.r'],
-  ['r...l...', 'r.l.r.l.', 'l.rl..r.'],
-];
-
-const finale = [
-  ['l...r...', 'L1..r.l.', 'L2r.r.l.'],
-  ['r...l...', 'R1..l.r.', 'R2l.l.r.'],
-  ['l.r.l...', 'l.r.l.r.', 'lrlrlr..'],
-  ['r...l...', 'l.r.l...', 'x...x...'],
-];
+import { bars } from './hityao.js';
+import { holdWeapons, tapWeapons } from './weapons.js';
 
 const levels = {
   easy:   { column: 0, window: .210, perfect: .095, release: .135 },
@@ -46,14 +7,13 @@ const levels = {
   hard:   { column: 2, window: .145, perfect: .065, release: .085 },
 };
 
-export function makeChart(difficulty, beats = 96, monsterCount = 15) {
+export function makeChart(difficulty, beats = Infinity, monsterCount = 15) {
   const { column } = levels[difficulty];
   const chart = [];
-  // Bar zero belongs to the count-in. Keep the ending if the track is shorter.
-  const bars = Math.ceil(beats / 4);
-  for (let bar = 1; bar < bars; bar++) {
-    const row = intro[bar - 1] ?? finale[bar - bars + finale.length]
-      ?? phrases[(bar - 1 - intro.length) % phrases.length];
+  let taps = 0, holds = 0;
+  // The first four beats are reserved for the count-in.
+  for (const [index, row] of bars.entries()) {
+    const bar = index + 1;
     const pattern = row[column];
     for (let slot = 0; slot < pattern.length; slot++) {
       const key = pattern[slot];
@@ -64,7 +24,10 @@ export function makeChart(difficulty, beats = 96, monsterCount = 15) {
         if (key !== 'x' && key.toLowerCase() !== 'lr'[lane]) continue;
         const pass = Math.floor(chart.length / monsterCount);
         const monster = (chart.length + 4 * pass) % monsterCount;
-        chart.push({ beat, lane, length, monster });
+        const weapon = length
+          ? holdWeapons[holds++ % holdWeapons.length]
+          : tapWeapons[taps++ % tapWeapons.length];
+        chart.push({ beat, lane, length, weapon, monster });
       }
     }
   }
@@ -73,6 +36,7 @@ export function makeChart(difficulty, beats = 96, monsterCount = 15) {
 
 // Leave hits exactly on either boundary valid despite floating-point rounding.
 const epsilon = 1e-7;
+const pending = note => note.state === 'waiting' || note.state === 'holding';
 
 export class Round {
   score = 0;
@@ -82,16 +46,55 @@ export class Round {
   misses = 0;
   perfect = 0;
   strays = 0;
+  targets = [];
+  #monsters;
+  #pair = [];
 
-  constructor(chart, secondsPerBeat, difficulty, onEvent = () => {}) {
+  constructor(chart, { secondsPerBeat, offset }, difficulty, onEvent = () => {}) {
+    this.secondsPerBeat = secondsPerBeat;
+    this.offset = offset;
     this.level = levels[difficulty];
     this.onEvent = onEvent;
-    this.notes = chart.map(note => ({
+    // The chart supplies a spawn order. Missing a weapon never skips a monster.
+    this.#monsters = chart.map(note => note.monster);
+    this.notes = chart.map(({ monster, ...note }) => ({
       ...note,
-      time: note.beat * secondsPerBeat,
-      end: (note.beat + note.length) * secondsPerBeat,
+      time: offset + note.beat * secondsPerBeat,
+      end: offset + (note.beat + note.length) * secondsPerBeat,
       state: 'waiting',
     }));
+    this.#prepareTargets();
+  }
+
+  targetFor(lane) {
+    return this.targets.find(target => target.lane === lane) ?? this.targets[0];
+  }
+
+  #prepareTargets() {
+    const first = this.notes.find(pending);
+    if (!first) return;
+    const other = this.notes.find(note => note.lane !== first.lane && pending(note)
+      && (note.time <= first.end || note.state === 'holding'));
+
+    // Keep both survivors after a missed chord until a weapon hits one.
+    if (other) this.#pair = [first, other];
+    if (this.targets.length === 2) return;
+
+    const current = this.targets[0];
+    const monster = current?.monster ?? this.#monsters[this.hits];
+    if (other) {
+      this.targets = [
+        { monster, lane: first.lane },
+        { monster: this.#monsters[this.hits + 1], lane: other.lane },
+      ];
+    } else if (!current || (current.lane !== null && !this.#pair.includes(first))) {
+      // Don't move the second half of a chord between the two presses.
+      this.targets = [{ monster, lane: null }];
+    }
+  }
+
+  beatAt(time) {
+    return (time - this.offset) / this.secondsPerBeat;
   }
 
   get accuracy() {
@@ -102,8 +105,7 @@ export class Round {
 
   press(lane, time) {
     this.update(time);
-    const note = this.notes.find(n =>
-      n.lane === lane && (n.state === 'waiting' || n.state === 'holding'));
+    const note = this.notes.find(n => n.lane === lane && pending(n));
     if (note?.state === 'holding') return;
     if (!note || note.time - time > this.level.window + epsilon) {
       this.strays++;
@@ -119,7 +121,8 @@ export class Round {
     }
     note.state = 'holding';
     note.grade = grade;
-    this.onEvent({ type: 'hold', note, lane, grade });
+    this.#prepareTargets();
+    this.onEvent({ type: 'hold', note, lane, grade, target: this.targetFor(lane) });
   }
 
   release(lane, time) {
@@ -157,7 +160,9 @@ export class Round {
   }
 
   #resolve(note, grade) {
+    const target = this.targetFor(note.lane);
     if (grade) {
+      this.targets = this.targets.filter(t => t !== target);
       note.state = 'hit';
       this.hits++;
       if (grade === 'perfect') this.perfect++;
@@ -171,6 +176,7 @@ export class Round {
       this.misses++;
       this.combo = 0;
     }
-    this.onEvent({ type: note.state, note, lane: note.lane, grade });
+    this.#prepareTargets();
+    this.onEvent({ type: note.state, note, lane: note.lane, grade, target });
   }
 }

@@ -1,11 +1,32 @@
+import { weapons } from './weapons.js';
+
 // Music playback and input judgement share the same hardware clock.
-const files = { music: 'music.mp3', hit: 'hit.wav', smash: 'smash.wav' };
+const files = { music: 'music.mp3', smash: 'smash.wav' };
+for (const id of weapons) files[id] = 'weapons/' + id + '.wav';
+
+// Leave normal levels untouched and round off peaks when two attacks coincide.
+// The half-gain input gives the shaper room for peaks up to twice full scale.
+function mixer(ctx, output) {
+  const input = ctx.createGain();
+  input.gain.value = .5;
+  const limiter = ctx.createWaveShaper();
+  limiter.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+    const sample = i / 512 - 2;
+    const peak = Math.abs(sample);
+    if (peak <= .8) return sample;
+    return Math.sign(sample) * (.8 + .19 * Math.tanh((peak - .8) / .19));
+  });
+  input.connect(limiter).connect(output);
+  return input;
+}
 
 export class AudioPlayer {
   constructor(muted) {
     this.muted = muted;
     this.files = {};
     this.buffers = {};
+    this.effects = new Set();
+    this.holds = [null, null];
     for (const [key, file] of Object.entries(files)) {
       this.files[key] = fetch('./assets/audio/' + file).then(r => {
         if (!r.ok) throw Error(file);
@@ -19,6 +40,7 @@ export class AudioPlayer {
       this.context = new AudioContext({latencyHint: 'interactive'});
       this.master = this.context.createGain();
       this.master.connect(this.context.destination);
+      this.mix = mixer(this.context, this.master);
       this.setMuted(this.muted);
     }
     const ctx = this.context;
@@ -31,21 +53,24 @@ export class AudioPlayer {
     await Promise.all([resume, this.decoding]);
   }
 
+  get duration() {
+    return this.buffers.music.duration;
+  }
+
   setMuted(muted) {
     this.muted = muted;
     if (this.master) this.master.gain.value = muted ? 0 : 1;
   }
 
-  play(key, volume, rate = 1, offset = 0, when = 0) {
+  play(key, volume, offset = 0, when = 0) {
     const ctx = this.context;
     const node = ctx.createBufferSource();
     const gain = ctx.createGain();
     node.buffer = this.buffers[key];
-    node.playbackRate.value = rate;
     gain.gain.value = volume;
-    node.connect(gain).connect(this.master);
+    node.connect(gain).connect(this.mix);
     node.start(when, offset);
-    return node;
+    return { node, gain };
   }
 
   start(offset) {
@@ -53,21 +78,50 @@ export class AudioPlayer {
     const ctx = this.context;
     const when = ctx.currentTime + .08;
     this.origin = when - offset + Math.min(.3, ctx.outputLatency || 0);
-    this.music = this.play('music', .85, 1, offset, when);
+    this.music = this.play('music', .64, offset, when);
   }
 
   stop() {
-    this.music?.stop();
+    this.music?.node.stop();
     this.music = null;
+    for (const effect of this.effects) this.fade(effect);
+    this.holds.fill(null);
   }
 
   time() {
     return this.context.currentTime - this.origin;
   }
 
-  hit(lane, big) {
-    if (!this.muted && this.buffers.hit && this.buffers.smash) {
-      this.play(big ? 'smash' : 'hit', .7, lane ? 1.08 : .94);
+  effect(key, volume) {
+    if (!this.buffers[key]) return;
+    const sound = this.play(key, volume);
+    this.effects.add(sound);
+    sound.node.onended = () => this.effects.delete(sound);
+    return sound;
+  }
+
+  fade(sound) {
+    const now = this.context.currentTime;
+    const level = sound.gain.gain;
+    level.setValueAtTime(level.value, now);
+    level.linearRampToValueAtTime(0, now + .012);
+    sound.node.stop(now + .012);
+    this.effects.delete(sound);
+  }
+
+  attack({ type, note, lane }) {
+    if (type === 'hold') {
+      // Keep the sample in sync even if the player unmutes midway through.
+      this.holds[lane] = this.effect(note.weapon, .6);
+    } else if (type === 'hit' || type === 'miss') {
+      if (this.holds[lane]) {
+        this.fade(this.holds[lane]);
+        this.holds[lane] = null;
+      }
+      if (type === 'hit' && !this.muted) {
+        if (note.length) this.effect('smash', .38);
+        else this.effect(note.weapon, .76);
+      }
     }
   }
 }

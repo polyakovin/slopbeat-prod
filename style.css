@@ -40,8 +40,12 @@ button svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stro
 .library { position: absolute; width: 0; height: 0; }
 #app {
   position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow: hidden;
-  background: #0b0936 url(assets/art/skyline.webp) center center / 100% 100% no-repeat;
+  background: #0b0936;
 }
+.backdrop {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none;
+}
+.backdrop.tall { display: none; }
 #app::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse closest-side at 50% 49%,#724bff70,transparent 100%),
@@ -154,7 +158,8 @@ h1 { width: min(85vw, calc(var(--h) * .84)); top: 16.8%; z-index: 2; rotate: -3d
   .a { left: -2%; } .b { right: -1%; }
 }
 @media (max-aspect-ratio: 3/4) {
-  #app { background-image: url(assets/art/portrait.webp); }
+  .backdrop.wide { display: none; }
+  .backdrop.tall { display: block; }
   h1 { top: 21%; width: min(94vw,calc(var(--h)*.66)); }
   .toolbar { inset: max(12px,2dvh) 4% auto; }
   .circle { width: clamp(46px,12vw,58px); }
@@ -170,6 +175,9 @@ h1 { width: min(85vw, calc(var(--h) * .84)); top: 16.8%; z-index: 2; rotate: -3d
   .menu-actions { top: 82.5%; width: min(86vw,420px); }
   .primary { font-size: min(9.5vw,4.9dvh); }
   .minor { font-size: min(4.1vw,1.17rem); height: clamp(46px,6.6dvh,64px); }
+}
+@media (max-width: 360px) {
+  .record { gap: .45em; padding-inline: .65em .85em; font-size: .7rem; }
 }
 @media (max-aspect-ratio: 3/5) {
   .cast { width: min(92vw,calc(var(--h)*.49)); aspect-ratio: 1.18; }
@@ -254,8 +262,8 @@ h2 {
 }
 #closeBtn { width: 44px; flex-shrink: 0; font-size: 1rem; }
 #contents { margin-top: 18px; }
-.panel .primary { font-size: clamp(1.35rem,5vw,1.7rem); transform: skew(-7deg); min-height: 2.35em; }
-.panel .minor { height: 50px; font-size: 1rem; }
+.panel .primary { font-size: clamp(1.35rem,5vw,1.7rem); transform: skew(-7deg); min-height: 2.35em; word-spacing: .08em; }
+.panel .minor { height: 50px; font-size: min(4.15vw,1rem); }
 .panel .row { margin-top: 21px; }
 .description { font-weight: 500; line-height: 1.45; color: #dedbfd; }
 .how { display: flex; align-items: center; gap: 14px; margin: 16px 0; }
@@ -267,9 +275,26 @@ h2 {
   background: #09e5ff21; border: 3px solid var(--cyan); border-radius: 50%;
 }
 .how img { width: 52px; }
-.how+.how span { background: linear-gradient(90deg,transparent 25%,#ff3986ad 25% 75%,transparent 75%); border: none; border-radius: 10px; align-items: end; height: 84px; }
+.how+.how span {
+  background: repeating-linear-gradient(-24deg, var(--pink) 0 8px, #c63378 8px 14px)
+    center top / 26px 65px no-repeat;
+  border: none; border-radius: 0; align-items: end; height: 84px;
+}
 .desktop { margin-bottom: 14px; }
 .panel .start { margin-top: 14px; }
+.languages {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+}
+.languages button:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.languages button {
+  min-height: clamp(48px,7dvh,60px); padding: 6px 8px; border-radius: 14px;
+  font-size: clamp(.875rem,4vw,1rem); text-wrap: balance;
+  background: #252253; border: 2px solid #635996;
+}
+.languages button[aria-pressed=true] {
+  color: var(--ink); background: var(--yellow); border-color: var(--yellow); font-weight: 800;
+}
+.languages button:focus-visible { outline-offset: 1px; }
 .choices { display: grid; gap: 12px; }
 .choice {
   display: grid; grid-template-columns: 32px 1fr auto; text-align: left;
@@ -285,6 +310,17 @@ h2 {
   border-radius: .8em; bottom: 2dvh; left: 50%; translate: -50% 0;
   text-align: center; width: max-content; max-width: 96vw;
 }
+#menu[inert] ~ #notice {
+  inset: 0; width: auto; max-width: none; translate: none; border-radius: 0;
+  display: grid; place-content: center; justify-items: center; gap: .8em;
+  background: #070624e6; font-size: clamp(1.3rem,4dvh,2rem); font-weight: 900;
+}
+#menu[inert] ~ #notice::before {
+  content: ''; width: 1.5em; aspect-ratio: 1; border-radius: 50%;
+  border: .18em solid var(--cyan); border-right-color: var(--pink); border-bottom-color: transparent;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { rotate: 1turn; } }
 .results { text-align: center; }
 .total { font-size: 3.4rem; line-height: 1; color: var(--yellow); display: block; font-weight: 900; transform: skew(-8deg); }
 .results>span { color: #cec9ff; font-weight: 700; }

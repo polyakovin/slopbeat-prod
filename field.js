@@ -1,3 +1,5 @@
+import { weaponArt } from './weapons.js';
+import { attack } from './attacks.js';
 import { Slime } from './slime.js';
 import { cast, sprite } from './cast.js';
 
@@ -19,7 +21,7 @@ export function scaleCanvas(canvas) {
   return { width, height, ctx };
 }
 
-function text(ctx, label, x, y, size, tint, tilt = 0) {
+function text(ctx, label, x, y, size, tint, tilt, maxWidth) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
@@ -30,9 +32,9 @@ function text(ctx, label, x, y, size, tint, tilt = 0) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(4, size * .2);
   ctx.strokeStyle = ink;
-  ctx.strokeText(label, 0, 1);
+  ctx.strokeText(label, 0, 1, maxWidth);
   ctx.fillStyle = tint;
-  ctx.fillText(label, 0, 0);
+  ctx.fillText(label, 0, 0, maxWidth);
   ctx.restore();
 }
 
@@ -45,7 +47,8 @@ function ring(ctx, x, y, radius, color, line, end = 1) {
 }
 
 export class Field {
-  constructor(canvas) {
+  constructor(canvas, labels) {
+    this.labels = labels;
     this.canvas = canvas;
     this.resize();
     this.clearEffects();
@@ -54,9 +57,11 @@ export class Field {
   resize() {
     Object.assign(this, scaleCanvas(this.canvas));
     this.laneWidth = this.width / 2;
-    this.size = Math.min(this.laneWidth * .59, this.height * .185);
-    this.target = this.height - Math.max(this.height * .245, this.size * 1.62);
-    this.speed = this.target / 1.42;
+    this.stage = Math.min(this.height * .255, this.width * .52);
+    this.monsterSize = Math.min(this.stage * .91, this.width * .425);
+    this.size = Math.min(this.laneWidth * .55, this.height * .153);
+    this.target = this.height * (this.height < 465 ? .715 : .74);
+    this.speed = (this.target - this.stage) / 1.28;
     this.x = [this.width * .25, this.width * .75];
   }
 
@@ -65,18 +70,91 @@ export class Field {
     this.effects = [];
   }
 
+  position(lane) {
+    const size = this.monsterSize;
+    const x = lane === null ? this.width / 2 : this.width / 2 + (lane ? 1 : -1) * size * .58;
+    return { x, y: this.stage / 2, size };
+  }
+
   judge(event, time) {
-    const { lane, note, type } = event;
-    if (type === 'hit' || type === 'hold') {
-      this.slime.burst(this.x[lane], this.target, this.size, cast[note.monster].colors, time, !!note.length && type === 'hit');
+    if (event.type === 'hold') return;
+    if (event.type === 'hit') {
+      const { x, y, size } = this.position(event.target.lane);
+      const monster = cast[event.target.monster];
+      this.slime.burst(x, y, size * .78, monster.colors, time, !!event.note.length);
     }
     this.effects.push({ ...event, at: time });
   }
 
-  lane(lane, time, down) {
+  // A separate strip keeps the monster and its hit reaction above both lanes.
+  arena(round, holds, time, pulse) {
+    const { ctx, width, stage, size, x, target, slime } = this;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, stage);
+    ctx.clip();
+    const glow = ctx.createRadialGradient(width / 2, stage / 2, 0, width / 2, stage / 2, width * .65);
+    glow.addColorStop(0, '#914aff');
+    glow.addColorStop(.55, '#3e2695');
+    glow.addColorStop(1, '#120b39');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, stage);
+    ctx.translate(width / 2, stage / 2);
+    ctx.fillStyle = '#11055647';
+    for (let i = 0; i < 28; i++) {
+      ctx.rotate(pi / 14);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(width, -.06 * width);
+      ctx.lineTo(width, .09 * width);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#9982ff99';
+    ctx.fillRect(0, stage - 2, width, 2);
+
+    for (const note of holds) {
+      const victim = round.targetFor(note.lane);
+      const pos = this.position(victim.lane);
+      slime.pour(pos.x, pos.y, pos.size * .69, cast[victim.monster].colors, time);
+    }
+    slime.draw(ctx, time, false);
+    const hits = this.effects.filter(e => e.type === 'hit' && time - e.at < .2);
+    for (const victim of round.targets) {
+      const pos = this.position(victim.lane);
+      const recent = hits.findLast(e => e.target.lane === null || victim.lane === null || e.target.lane === victim.lane);
+      const enter = recent ? clamp((time - recent.at - .115) / .075) : 1;
+      if (!enter) continue;
+      const active = holds.some(n => round.targetFor(n.lane) === victim);
+      const monster = cast[victim.monster];
+      const tilt = active && !reduced.matches ? .055 * Math.sin(time * 67) : 0;
+      const scale = reduced.matches ? 1 : (1 + pulse * .035) * (1 - (1 - enter) ** 2);
+      sprite(ctx, active ? monster.hurt : monster.face, pos.x, pos.y, pos.size * scale, tilt);
+    }
+    for (const hit of hits) {
+      const pos = this.position(hit.target.lane);
+      const age = time - hit.at;
+      const shrink = clamp((age - .08) / .085);
+      if (shrink < 1) {
+        sprite(ctx, cast[hit.target.monster].hurt, pos.x, pos.y, pos.size * (1 - shrink ** 2),
+          reduced.matches ? 0 : hit.lane ? -.13 : .13);
+      }
+    }
+    slime.draw(ctx, time, true);
+    for (const hit of hits) {
+      if (hit.note.length) continue;
+      const pos = this.position(hit.target.lane);
+      attack(ctx, hit.note, x[hit.lane], target, pos.x, pos.y, size, time - hit.at, reduced.matches);
+    }
+    for (const note of holds) {
+      const pos = this.position(round.targetFor(note.lane).lane);
+      attack(ctx, note, x[note.lane], target, pos.x, pos.y, size, Math.max(0, time - note.time), reduced.matches);
+    }
+  }
+
+  lane(lane, phase, secondsPerBeat, down) {
     const { ctx, width, height, x, laneWidth, target, size, speed } = this;
     const color = colors[lane];
-    const phase = ((time * 2) % 1 + 1) % 1;
     const pulse = (1 - phase) ** 3;
     const center = x[lane];
     const start = lane * laneWidth;
@@ -88,7 +166,7 @@ export class Field {
     ctx.fillRect(start, 0, laneWidth, height);
     ctx.fillStyle = color + '29';
     for (let i = 1; i < 5; i++) {
-      const y = target - (i - phase) * .5 * speed;
+      const y = target - (i - phase) * secondsPerBeat * speed;
       ctx.fillRect(start + 2, y, laneWidth - 4, 1.4);
     }
     ctx.fillStyle = color + '88';
@@ -154,67 +232,63 @@ export class Field {
   }
 
   draw(round, time, down) {
-    const { ctx, width, height, size, x, target, speed, slime } = this;
+    const { ctx, width, height, size, x, target, speed, labels } = this;
+    const laneTextWidth = this.laneWidth * .9;
     ctx.clearRect(0, 0, width, height);
-    for (let lane = 0; lane < 2; lane++) this.lane(lane, time, down[lane]);
+    const beat = round.beatAt(time);
+    const phase = beat - Math.floor(beat);
+    for (let lane = 0; lane < 2; lane++) this.lane(lane, phase, round.secondsPerBeat, down[lane]);
     ctx.fillStyle = '#bcb3ff50';
     ctx.fillRect(width / 2 - 1, 0, 2, height);
-    const holds = [];
+    this.effects = this.effects.filter(e => time - e.at < .42);
+    const holds = round.notes.filter(n => n.state === 'holding');
+    // Draw streams over held tails but behind upcoming weapons.
+    for (const note of holds) {
+      this.tail(note, x[note.lane], target, target - (note.end - time) * speed);
+    }
+    this.arena(round, holds, time, (1 - phase) ** 3);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, this.stage, width, height - this.stage);
+    ctx.clip();
     for (const note of round.notes) {
       const dt = note.time - time;
-      if (dt > 1.42 + size / speed) break;
-      if (note.state !== 'waiting' && note.state !== 'holding') continue;
+      const y = target - dt * speed;
+      if (y < this.stage - size / 2) break;
+      if (note.state !== 'waiting') continue;
       const cx = x[note.lane];
-      const monster = cast[note.monster];
-      const held = note.state === 'holding';
-      const y = held ? target : target - dt * speed;
       if (note.length) this.tail(note, cx, y, target - (note.end - time) * speed);
-      if (held) {
-        slime.pour(cx, y, size, monster.colors, time);
-        holds.push(note);
-      } else {
-        const scale = 1 - .15 * clamp(dt);
-        sprite(ctx, monster.face, cx, y, size * scale, reduced.matches ? 0 : Math.sin(dt * 6) * .085);
-        if (note.length) text(ctx, 'ДЕРЖИ', cx, y - size * .56, size * .19, yellow, -.06);
-      }
+      const scale = 1 - .15 * clamp(dt);
+      sprite(ctx, weaponArt[note.weapon], cx, y, size * scale, reduced.matches ? 0 : Math.sin(dt * 6) * .08);
+      if (note.length) text(ctx, labels.hold, cx, y - size * .56, size * .19, yellow, -.06, laneTextWidth);
     }
-
-    slime.draw(ctx, time, false);
+    ctx.restore();
     for (const note of holds) {
       const cx = x[note.lane];
-      const wobble = reduced.matches ? 0 : Math.sin(time * 49) * .06;
-      sprite(ctx, cast[note.monster].hurt, cx, target, size * 1.1, wobble);
+      // A contact tool moves up to the monster, leaving its control in the ring.
+      if (note.weapon === 'chainsaw' || note.weapon === 'drill') {
+        sprite(ctx, weaponArt[note.weapon], cx, target, size * .91);
+      }
       ring(ctx, cx, target, size * .61, yellow, size * .05, clamp((time - note.time) / (note.end - note.time)));
     }
-    this.effects = this.effects.filter(e => time - e.at < .42);
-    for (const { note, lane, at, type } of this.effects) {
-      if (type !== 'hit') continue;
-      const age = time - at;
-      const shrink = clamp((age - .16) / .11);
-      if (shrink < 1) {
-        sprite(ctx, cast[note.monster].hurt, x[lane], target,
-          size * (1.15 - shrink ** 2), (lane ? .08 : -.08));
-      }
-    }
-    slime.draw(ctx, time, true);
     for (const { type, lane, at, grade } of this.effects) {
-      if (type === 'hold') continue;
       const age = time - at;
       const hit = type === 'hit';
       const perfect = grade === 'perfect';
       ctx.globalAlpha = clamp((.42 - age) / .14);
-      const word = hit ? (perfect ? 'ИДЕАЛ!' : 'ЕСТЬ!') : (type === 'miss' ? 'МИМО' : 'ПУСТО');
+      const word = labels[hit ? grade : type];
       text(ctx, word, x[lane], target - size * (.65 + age * .74), size * .26,
-        hit ? (perfect ? yellow : '#fff') : '#ff7699', -.1);
+        hit ? (perfect ? yellow : '#fff') : '#ff7699', -.1, laneTextWidth);
       ctx.globalAlpha = 1;
     }
     for (const note of holds) {
-      text(ctx, 'ДЕРЖИ', x[note.lane], target - size * .76, size * .22, yellow, -.06);
+      text(ctx, labels.hold, x[note.lane], target - size * .76, size * .22, yellow, -.06, laneTextWidth);
     }
-    if (time < 1.9) {
-      const countdown = time < .5 ? '3' : time < 1 ? '2' : time < 1.5 ? '1' : 'В БИТ!';
-      text(ctx, countdown, width / 2, height * .32, size * (time < 1.5 ? .78 : .42), yellow, -.08);
-      if (time < 1.4) text(ctx, 'БЕЙ В КРУГЕ', width / 2, height * .47, size * .22, 'white', -.05);
+    const remaining = round.notes[0].beat - beat;
+    if (remaining > .2) {
+      const count = Math.min(3, Math.ceil(remaining) - 1);
+      text(ctx, count || labels.go, width / 2, height * .41, size * (count ? .69 : .35), yellow, -.08, width * .9);
+      if (count) text(ctx, labels.hint, width / 2, height * .51, size * .19, 'white', -.05, width * .9);
     }
   }
 }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g transform="translate(2 -3) rotate(-40 64 64)" stroke="#100a26" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <g id="drill">
+        <path fill="#aaa1de" d="M34 68L24 92H48L54 67Z"/>
+        <path fill="#0bc7a2" d="M26 88H49L58 99V104H23V98Z"/>
+        <rect x="9" y="40" width="55" height="35" rx="8" fill="#22f7a2"/>
+        <path fill="#513972" d="M52 40H73V75H52Z"/>
+        <path fill="#ffc914" d="M65 28L136 57 65 87Z"/>
+        <rect x="57" y="30" width="13" height="55" rx="5" fill="#a291e6"/>
+      </g>
+    </defs>
+    <use href="#drill" stroke="#eaffff" stroke-width="10"/>
+    <use href="#drill" stroke-width="6"/>
+    <g stroke="none">
+      <path fill="#fc7013" d="M73 62L125 57 73 80Z"/>
+      <path fill="#fff585" d="M73 35L123 56 73 48Z"/>
+      <path fill="#008ca5" d="M12 62H49V72H18Q12 72 12 67ZM26 99H54V101H26Z"/>
+      <path fill="#7350b9" d="M60 62H67V80H60Z"/>
+    </g>
+    <path d="M85 38L73 75M101 44L92 74M116 50L112 64" stroke-width="5"/>
+    <path d="M19 54H28M19 62H25M37 54L42 58 37 62M32 82H40" stroke-width="4" fill="none"/>
+    <path d="M17 46H34M63 38V53M77 40L75 47M92 46L90 51M30 94H43" stroke="#fff" stroke-width="3.5"/>
+  </g>
+</svg>

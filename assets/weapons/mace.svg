@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="grip" d="M12 104L43 70L49 68L61 54L76 67L61 81L59 87L24 117L12 116Z"/>
+    <path id="head" d="M47 46L36 31L55 30L64 11L77 20L96 10L98 28L117 34L108 51L118 67L97 70L91 88L75 78L56 89L55 70L37 65Z"/>
+  </defs>
+  <g stroke="#eaffff" stroke-width="10"><use href="#grip"/><use href="#head"/></g>
+  <g stroke="#100a26" stroke-width="6">
+    <use href="#grip" fill="#ffa719"/>
+    <path stroke-width="4" d="M26 90L41 101M34 81L50 94M18 98L32 109"/>
+    <path fill="#90ff1b" stroke-width="5" d="M12 104L23 106L28 114L22 118L11 116Z"/>
+    <use href="#head" fill="#effcff"/>
+    <path fill="#7494ff" stroke="none" d="M41 34L57 38L52 42ZM64 16L69 27L60 28ZM93 15L91 30L84 26ZM113 35L102 45L98 39ZM113 65L99 66L100 58ZM89 84L81 75L89 72ZM59 84L59 67L69 75ZM42 64L57 56L55 66Z"/>
+    <circle cx="77" cy="50" r="29" fill="#a040ff" stroke-width="5"/>
+    <path fill="#5c21bb" stroke="none" d="M54 62Q89 69 94 30Q115 53 91 72Q69 83 54 62Z"/>
+    <path stroke-width="4" fill="#bcff2c" d="M60 51L81 32L91 58L74 64Z"/>
+    <path fill="#42ca56" stroke="none" d="M80 39L88 57L74 62Z"/>
+    <path stroke-width="5" fill="none" stroke="#fff" d="M56 42Q59 33 69 30"/>
+  </g>
+</svg>
