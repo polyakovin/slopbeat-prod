@@ -10,6 +10,7 @@ export default {
     normal: ['보통', '양쪽을 번갈아 누르며 엇박자에도 맞춰 보세요.'],
     hard: ['어려움', '양쪽을 동시에 누르거나 한쪽을 꾹 누른 채 반대쪽을 탭하세요.'],
   },
+  volume: '음량',
   mute: '소리 끄기',
   unmute: '소리 켜기',
   close: '닫기',
@@ -41,6 +42,10 @@ export default {
   hits: '명중 횟수',
   accuracy: '정확도',
   loading: '불러오는 중…',
+  offlineStatus: {
+    preparing: '오프라인 플레이 준비 중…', ready: '오프라인으로 플레이할 수 있어요',
+    offline: '오프라인으로 플레이 중', unavailable: '인터넷 연결이 필요해요',
+  },
   error: '게임을 불러오지 못했어요. 페이지를 새로고침해 주세요.',
   machine: '슬롭 머신',
   spinning: '돌리는 중…',

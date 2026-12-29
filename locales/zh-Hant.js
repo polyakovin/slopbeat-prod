@@ -10,6 +10,7 @@ export default {
     normal: ['普通', '左右輪流點，別忘了跟上反拍！'],
     hard: ['困難', '有時要兩邊一起按，有時得按住一邊，再點另一邊。'],
   },
+  volume: '音量',
   mute: '關閉聲音',
   unmute: '開啟聲音',
   close: '關閉',
@@ -41,6 +42,10 @@ export default {
   hits: '命中數',
   accuracy: '準確率',
   loading: '載入中…',
+  offlineStatus: {
+    preparing: '正在準備離線模式…', ready: '可以離線遊玩了',
+    offline: '正在離線遊玩', unavailable: '需要網路連線',
+  },
   error: '遊戲載入失敗，請重新整理網頁再試一次。',
   machine: 'Slop 抽獎機',
   spinning: '抽獎中…',

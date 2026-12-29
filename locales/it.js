@@ -10,6 +10,7 @@ export default {
     normal: ['Normale', 'Cambia lato e colpisci anche in levare.'],
     hard: ['Difficile', 'Tocca entrambi i lati insieme o tieni premuto da un lato e tocca l’altro.'],
   },
+  volume: 'Volume',
   mute: 'Disattiva audio',
   unmute: 'Attiva audio',
   close: 'Chiudi',
@@ -41,6 +42,10 @@ export default {
   hits: 'A segno',
   accuracy: 'Precisione',
   loading: 'Caricamento…',
+  offlineStatus: {
+    preparing: 'Preparazione modalità offline…', ready: 'Puoi giocare offline',
+    offline: 'Stai giocando offline', unavailable: 'Solo online',
+  },
   error: 'Impossibile caricare il gioco. Ricarica la pagina.',
   machine: 'Slop Machine',
   spinning: 'Si gira…',

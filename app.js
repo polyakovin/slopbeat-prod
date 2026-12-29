@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { makeChart, Round } from './rhythm.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { songs } from './songs.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { inventory, recordsFor, spin } from './rewards.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { openMachine, disc } from './machine.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { cast, loadCast, sprite } from './cast.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { loadWeapons } from './weapons.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { languages, selectLanguage } from './i18n.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { AudioPlayer } from './audio.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { Slime } from './slime.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { Field, scaleCanvas } from './field.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { asset } from './assets.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { makeChart, Round } from './rhythm.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { songs } from './songs.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { inventory, recordsFor, spin } from './rewards.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { openMachine, disc } from './machine.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { cast, loadCast, sprite } from './cast.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { loadWeapons } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { languages, selectLanguage } from './i18n.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { AudioPlayer } from './audio.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { Slime } from './slime.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { Field, scaleCanvas } from './field.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -19,6 +19,8 @@ try {
   const data = JSON.parse(localStorage.getItem(storeKey));
   if (data && Object.hasOwn(languages.en.levels, data.difficulty)) Object.assign(saved, data);
 } catch { /* Play without persistence in restricted browser contexts. */ }
+if (!Number.isInteger(saved.volume) || saved.volume < 1 || saved.volume > 100) delete saved.volume;
+
 function save() {
   try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch { /* Session only. */ }
 }
@@ -27,7 +29,9 @@ const menu = $('#menu');
 const game = $('#game');
 const dialog = $('#popup');
 const notice = $('#notice');
-const audio = new AudioPlayer(saved.muted, songs[inventory(saved).song].file);
+const offlineStatus = $('#offlineStatus');
+const volume = $('#volume');
+const audio = new AudioPlayer(songs[inventory(saved).song].file);
 const portraits = loadCast();
 const visuals = Promise.all([
   portraits, loadWeapons(),
@@ -43,6 +47,12 @@ let round, field, offset, frame, unlocked;
 let currentTime = 0;
 
 let t, format, percent;
+export function setOfflineStatus(status) {
+  offlineStatus.dataset.state = status;
+  offlineStatus.textContent = t.offlineStatus[status];
+  offlineStatus.hidden = false;
+}
+
 function applyLanguage() {
   const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
   const language = selectLanguage(saved.language, preferences);
@@ -55,6 +65,7 @@ function applyLanguage() {
   for (const node of $$('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of $$('[data-label]')) node.setAttribute('aria-label', t[node.dataset.label]);
   $('#languageBtn').title = t.language + ' · ' + t.name;
+  if (!offlineStatus.hidden) setOfflineStatus(offlineStatus.dataset.state);
   if (!notice.hidden) notice.textContent = t.error;
   updateMenu();
 }
@@ -71,19 +82,43 @@ function updateMenu() {
   $(canChoose ? '#musicBtn span' : '#songTitle span').textContent = songs[song].name;
   $('#musicBtn').setAttribute('aria-label', t.music + ' · ' + songs[song].name);
   audio.selectMusic(songs[song].file);
+  updateSound();
+}
+
+function updateSound(level = saved.muted ? 0 : saved.volume ?? 100) {
+  audio.setVolume(level / 100);
+  const value = percent(level / 100);
+  volume.value = level;
+  volume.style.setProperty('--level', level + '%');
+  volume.setAttribute('aria-valuetext', value);
+  $('#volumeValue').value = value;
+  $('#volumeBtn').textContent = value;
+  $('#volumeBtn').setAttribute('aria-label', t.volume + ' · ' + value);
+  $('#volumeBtn').title = t.volume;
   for (const button of $$('.sound')) {
-    button.setAttribute('aria-label', saved.muted ? t.unmute : t.mute);
-    button.querySelector('use').setAttribute('href', saved.muted ? '#muted' : '#speaker');
+    button.setAttribute('aria-label', audio.muted ? t.unmute : t.mute);
+    button.querySelector('use').setAttribute('href', audio.muted ? '#muted' : '#speaker');
   }
 }
 applyLanguage();
 menu.hidden = false;
+$('#volumeBtn').onclick = () => {
+  show(t.volume, '', 'has-volume');
+  volume.focus({ preventScroll: true });
+};
+// Preview the drag, but remember only the final level so sliding to zero
+// doesn't replace the previous volume with the last step before silence.
+volume.oninput = () => updateSound(volume.valueAsNumber);
+volume.onchange = () => {
+  saved.muted = volume.valueAsNumber === 0;
+  if (!saved.muted) saved.volume = volume.valueAsNumber;
+  save();
+};
 for (const button of $$('.sound')) {
   button.onclick = () => {
     saved.muted = !saved.muted;
-    audio.setMuted(saved.muted);
+    updateSound();
     save();
-    updateMenu();
   };
 }
 
@@ -262,6 +297,10 @@ function updateHud(type) {
 function judgement(event) {
   const travelTime = field.judge(event, currentTime);
   audio.attack(event, travelTime);
+  // A hold has two judgements. Give tactile feedback only on the press.
+  if (event.type === 'hold' || (event.type === 'hit' && !event.note.length)) {
+    try { navigator.vibrate?.(18); } catch { /* Vibration may be blocked. */ }
+  }
   if (event.defeated) {
     const id = cast[event.target.monster].id;
     if (!saved.kills[id]) unlocked++;
@@ -357,7 +396,7 @@ function pause() {
     <div class="row">
       <button class="minor" id="homeBtn">${icon('home')}${t.menu}</button>
       <button class="minor" id="againBtn">${icon('retry')}${t.restart}</button>
-    </div>`);
+    </div>`, 'has-volume');
   $('#resumeBtn').onclick = resume;
   $('#againBtn').onclick = start;
   $('#homeBtn').onclick = home;
@@ -451,7 +490,7 @@ window.addEventListener('keydown', event => {
   } else if (state === 'playing' && (key === 'Space' || key === 'Escape')) {
     event.preventDefault();
     pause();
-  } else if (key === 'Space' && state === 'paused') {
+  } else if (key === 'Space' && state === 'paused' && !event.target.closest('.volume-control')) {
     event.preventDefault();
     resume();
   }

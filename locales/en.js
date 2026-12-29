@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Switch sides and catch the offbeats.'],
     hard: ['Hard', 'Tap both sides at once, or hold one side and tap the other.'],
   },
+  volume: 'Volume',
   mute: 'Mute',
   unmute: 'Unmute',
   close: 'Close',
@@ -41,6 +42,10 @@ export default {
   hits: 'Hits',
   accuracy: 'Accuracy',
   loading: 'Loading…',
+  offlineStatus: {
+    preparing: 'Preparing for offline play…', ready: 'Ready to play offline',
+    offline: 'Playing offline', unavailable: 'Online only',
+  },
   error: 'The game couldn’t load. Refresh the page to try again.',
   machine: 'Slop Machine',
   spinning: 'Spinning…',

@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { continuous, projectile } from './attacks.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { travel } from './flight.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { monsterLives } from './rhythm.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { Slime } from './slime.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { cast, sprite } from './cast.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { weaponArt } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { continuous, projectile } from './attacks.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { travel } from './flight.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { monsterLives } from './rhythm.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { Slime } from './slime.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { cast, sprite } from './cast.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -352,7 +352,7 @@ export class Field {
     }
   }
 
-  lane(lane, phase, secondsPerBeat, down, ready, onBeat) {
+  lane(lane, phase, secondsPerBeat, down, ready, onBeat, time) {
     const { ctx, width, height, x, laneWidth, target, size, horizon } = this;
     const color = colors[lane];
     const center = x[lane];
@@ -397,6 +397,20 @@ export class Field {
     const radius = size * ringRadius;
     ctx.save();
     ctx.translate(center, target);
+    // A quick tap may already be up by the first frame. React to the
+    // accepted press, independently of weapon travel and hold completion.
+    const feedback = this.feedback[lane];
+    const pressed = feedback?.type === 'hold' || (feedback?.type === 'hit' && !feedback.note.length);
+    const pulse = pressed ? clamp(1 - (time - feedback.at) / .21) : 0;
+    if (pulse && !reduced.matches) {
+      const wave = size * (.91 - .3 * pulse ** 2);
+      ctx.globalAlpha = pulse;
+      ring(ctx, 0, 0, wave, color, size * .105 * pulse);
+      ring(ctx, 0, 0, wave, 'white', size * .047 * pulse);
+      ctx.globalAlpha = 1;
+      const scale = 1 - .2 * pulse * Math.cos(2 * pi * pulse);
+      ctx.scale(scale, scale);
+    }
     if (ready) {
       ctx.globalAlpha = onBeat ? 1 : .7;
       ring(ctx, 0, 0, size * .67, onBeat ? 'white' : color, size * .045);
@@ -408,6 +422,13 @@ export class Field {
     ctx.fill();
     ring(ctx, 0, 0, radius, ink, size * .14);
     ring(ctx, 0, 0, radius, color, size * .067);
+    if (pulse) {
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ring(ctx, 0, 0, radius, 'white', size * .067);
+      ctx.globalAlpha = 1;
+    }
     ring(ctx, 0, 0, radius * .82, color + '74', 2);
     ctx.fillStyle = down ? ink : color;
     ctx.beginPath();
@@ -473,7 +494,7 @@ export class Field {
       const ready = note?.state === 'waiting';
       const onBeat = ready && Math.abs(note.time - time) <= round.level.perfect;
       if (ready) this.feedback[lane] = null;
-      this.lane(lane, phase, round.secondsPerBeat, down[lane], ready, onBeat);
+      this.lane(lane, phase, round.secondsPerBeat, down[lane], ready, onBeat, time);
     }
     ctx.fillStyle = '#bcb3ff80';
     ctx.fillRect(width / 2 - 1, height * .39, 2, height * .61);

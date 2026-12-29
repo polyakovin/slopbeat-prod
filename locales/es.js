@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Cambia de lado y toca también a contratiempo.'],
     hard: ['Difícil', 'Toca ambos lados a la vez o mantén un dedo en un lado y toca el otro.'],
   },
+  volume: 'Volumen',
   mute: 'Silenciar',
   unmute: 'Activar sonido',
   close: 'Cerrar',
@@ -41,6 +42,10 @@ export default {
   hits: 'Aciertos',
   accuracy: 'Precisión',
   loading: 'Cargando…',
+  offlineStatus: {
+    preparing: 'Preparando el modo sin conexión…', ready: 'Ya puedes jugar sin conexión',
+    offline: 'Estás jugando sin conexión', unavailable: 'Solo con conexión',
+  },
   error: 'No se pudo cargar el juego. Vuelve a cargar la página.',
   machine: 'Slop Machine',
   spinning: 'Girando…',

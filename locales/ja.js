@@ -10,6 +10,7 @@ export default {
     normal: ['ふつう', '左右を切り替えて、裏拍も決めよう。'],
     hard: ['むずかしい', '左右同時押しや、片方を長押ししながらのタップに挑戦！'],
   },
+  volume: '音量',
   mute: '音を消す',
   unmute: '音を出す',
   close: '閉じる',
@@ -41,6 +42,10 @@ export default {
   hits: 'ヒット数',
   accuracy: '精度',
   loading: '読み込み中…',
+  offlineStatus: {
+    preparing: 'オフラインプレイの準備中…', ready: 'オフラインで遊べます',
+    offline: 'オフラインでプレイ中', unavailable: 'インターネット接続が必要です',
+  },
   error: 'ゲームを読み込めませんでした。ページを再読み込みしてください。',
   machine: 'スロップマシン',
   spinning: '回転中…',

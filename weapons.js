@@ -1,4 +1,4 @@
-import { asset } from './assets.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { asset } from './assets.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
 
 export const tapWeapons = [
   'hammer', 'glove', 'sword', 'bomb', 'axe',

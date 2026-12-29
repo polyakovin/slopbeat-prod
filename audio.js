@@ -1,5 +1,5 @@
-import { asset } from './assets.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
-import { weapons } from './weapons.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078';
+import { asset } from './assets.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { weapons } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
@@ -29,8 +29,8 @@ function mixer(ctx, output) {
 }
 
 export class AudioPlayer {
-  constructor(muted, file) {
-    this.muted = muted;
+  constructor(file) {
+    this.volume = 1;
     this.files = {};
     this.buffers = {};
     this.effects = new Set();
@@ -79,7 +79,7 @@ export class AudioPlayer {
       this.master = this.context.createGain();
       this.master.connect(this.context.destination);
       this.mix = mixer(this.context, this.master);
-      this.setMuted(this.muted);
+      this.master.gain.value = this.volume;
     }
     const ctx = this.context;
     const resume = ctx.resume();
@@ -95,10 +95,14 @@ export class AudioPlayer {
     return this.buffers.music.duration;
   }
 
-  setMuted(muted) {
-    this.muted = muted;
-    if (this.music) this.setPlayback(!muted);
-    if (this.master) this.master.gain.value = muted ? 0 : 1;
+  get muted() {
+    return this.volume === 0;
+  }
+
+  setVolume(volume) {
+    this.volume = volume;
+    if (this.music) this.setPlayback(!this.muted);
+    if (this.master) this.master.gain.value = volume;
   }
 
   play(key, volume, offset = 0, when = 0) {

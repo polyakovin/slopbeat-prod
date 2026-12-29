@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Berganti sisi dan ikuti irama di sela-sela ketukan utama.'],
     hard: ['Sulit', 'Ketuk kedua sisi sekaligus, atau tahan satu sisi sambil mengetuk sisi lainnya.'],
   },
+  volume: 'Volume',
   mute: 'Matikan suara',
   unmute: 'Nyalakan suara',
   close: 'Tutup',
@@ -41,6 +42,10 @@ export default {
   hits: 'Kena',
   accuracy: 'Akurasi',
   loading: 'Memuat…',
+  offlineStatus: {
+    preparing: 'Menyiapkan mode offline…', ready: 'Siap dimainkan offline',
+    offline: 'Bermain offline', unavailable: 'Hanya bisa dimainkan online',
+  },
   error: 'Game gagal dimuat. Coba muat ulang halaman ini.',
   machine: 'Mesin Slop',
   spinning: 'Berputar…',

@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Wechsle die Seite und triff auch die Zwischenschläge.'],
     hard: ['Schwer', 'Tippe auf beide Seiten gleichzeitig oder halte eine Seite gedrückt und tippe auf die andere.'],
   },
+  volume: 'Lautstärke',
   mute: 'Ton ausschalten',
   unmute: 'Ton einschalten',
   close: 'Schließen',
@@ -41,6 +42,10 @@ export default {
   hits: 'Treffer',
   accuracy: 'Präzision',
   loading: 'Spiel wird geladen …',
+  offlineStatus: {
+    preparing: 'Offline-Modus wird vorbereitet …', ready: 'Offline spielbar',
+    offline: 'Du spielst offline', unavailable: 'Nur online spielbar',
+  },
   error: 'Das Spiel konnte nicht geladen werden. Lade die Seite neu.',
   machine: 'Slop-Maschine',
   spinning: 'Läuft …',

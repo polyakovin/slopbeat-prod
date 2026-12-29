@@ -1,42 +1,86 @@
-const current = document.documentElement.dataset.release;
+const current = document.documentElement.dataset.release || '';
 const address = new URL(location.href);
 if (current && address.searchParams.get('v') === current) {
   address.searchParams.delete('v');
   history.replaceState(history.state, '', address);
-  // The versioned navigation does not replace the cached document at '/'.
-  // Refresh that entry as well, including for visits predating this launcher.
+  // Refresh the browser's ordinary homepage entry for visits without a worker.
   fetch(address, { cache: 'reload' }).catch(() => {});
 }
 
-let checking = false;
+let workers;
+try { workers = navigator.serviceWorker; } catch { /* Storage can be disabled. */ }
+let installed, checking = false;
 async function refresh(allowed) {
-  if (!current || checking || !allowed()) return false;
+  if (!current || !navigator.onLine || checking || !allowed()) return false;
   checking = true;
   try {
-    // Even a cached HTML page checks a fresh, small file before loading the game.
     const response = await fetch('./release.json?t=' + Date.now(), {
       cache: 'no-store', signal: AbortSignal.timeout(3500),
     });
     if (!response.ok) return false;
     const { version } = await response.json();
     if (!/^[a-f0-9]{40}$/.test(version) || version === current || !allowed()) return false;
+    // A controlled tab must wait for a complete update. The new controller
+    // checks the menu again when it takes over, even if installation was slow.
+    if (workers?.controller && installed !== version) {
+      const registration = await workers.getRegistration();
+      if (registration && !registration.installing) await registration.update();
+      return false;
+    }
     const next = new URL(location.href);
     if (next.searchParams.get('v') === version) return false;
     next.searchParams.set('v', version);
     location.replace(next);
     return true;
   } catch {
-    // A temporary network failure must not prevent a cached game from starting.
     return false;
   } finally {
     checking = false;
   }
 }
 
-if (!await refresh(() => true)) {
-  const { canRefresh } = await import('./app.js?v=a7d3d4b4ddb4f385be7bf128514d618b8b33e078');
+function prepareOffline(show, checkMenu) {
+  const unavailable = () => show('unavailable');
+  if (!workers) return unavailable();
+  const report = () => show(navigator.onLine ? 'ready' : 'offline');
+  const inspect = () => workers.controller?.postMessage('offline-status');
+  workers.addEventListener('controllerchange', inspect);
+  workers.addEventListener('message', event => {
+    if (event.source !== workers.controller || event.data?.type !== 'offline-status') return;
+    installed = event.data.version;
+    report();
+    if (installed !== current) checkMenu();
+  });
+
+  async function prepare() {
+    if (workers.controller) return inspect();
+    show('preparing');
+    try {
+      const registration = await workers.register('sw.js', { type: 'module', updateViaCache: 'none' });
+      const pending = registration.installing;
+      if (pending) pending.addEventListener('statechange', () => {
+        if (pending.state === 'redundant' && !workers.controller) unavailable();
+      });
+      if (!pending && !registration.active && !registration.waiting) unavailable();
+    } catch {
+      if (!workers.controller) unavailable();
+    }
+  }
+  window.addEventListener('offline', () => {
+    if (installed !== undefined) report();
+  });
+  window.addEventListener('online', prepare);
+  prepare();
+}
+
+// A saved game opens immediately, including on a slow or missing connection.
+if (workers?.controller || !await refresh(() => true)) {
+  const { canRefresh, setOfflineStatus } = await import('./app.js?v=56960f07e3a3fa583bca846a310e13fd0c599012');
+  const checkMenu = () => refresh(() => !document.hidden && canRefresh());
+  prepareOffline(setOfflineStatus, checkMenu);
   if (current) {
-    const checkMenu = () => refresh(() => !document.hidden && canRefresh());
+    if (workers?.controller) checkMenu();
+    window.addEventListener('online', checkMenu);
     document.addEventListener('visibilitychange', checkMenu);
     window.addEventListener('pageshow', event => { if (event.persisted) checkMenu(); });
     document.querySelector('#popup').addEventListener('close', checkMenu);

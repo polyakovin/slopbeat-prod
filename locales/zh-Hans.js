@@ -10,6 +10,7 @@ export default {
     normal: ['普通', '左右交替点击，反拍也别漏了！'],
     hard: ['困难', '有时要同时按下两边，有时要按住一边，再点另一边。'],
   },
+  volume: '音量',
   mute: '关闭声音',
   unmute: '开启声音',
   close: '关闭',
@@ -41,6 +42,10 @@ export default {
   hits: '命中数',
   accuracy: '准确率',
   loading: '加载中…',
+  offlineStatus: {
+    preparing: '正在准备离线模式…', ready: '可以离线游戏了',
+    offline: '正在离线游戏', unavailable: '需要联网',
+  },
   error: '游戏加载失败，请刷新页面重试。',
   machine: 'Slop 抽奖机',
   spinning: '抽奖中…',

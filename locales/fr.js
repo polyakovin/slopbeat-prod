@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Change de côté et frappe aussi à contretemps.'],
     hard: ['Difficile', 'Tape des deux côtés à la fois ou garde un doigt appuyé d’un côté et tape de l’autre.'],
   },
+  volume: 'Volume',
   mute: 'Couper le son',
   unmute: 'Activer le son',
   close: 'Fermer',
@@ -41,6 +42,10 @@ export default {
   hits: 'Touchés',
   accuracy: 'Précision',
   loading: 'Chargement…',
+  offlineStatus: {
+    preparing: 'Préparation du mode hors ligne…', ready: 'Tu peux jouer hors ligne',
+    offline: 'Tu joues hors ligne', unavailable: 'Connexion requise',
+  },
   error: 'Impossible de charger le jeu. Actualise la page pour réessayer.',
   machine: 'Slop Machine',
   spinning: 'Ça tourne…',

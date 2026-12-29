@@ -10,6 +10,7 @@ export default {
     normal: ['Normal', 'Alterna entre os dois lados e dá golpes em contratempo.'],
     hard: ['Difícil', 'Toca nos dois lados ao mesmo tempo ou mantém um lado premido e toca no outro.'],
   },
+  volume: 'Volume',
   mute: 'Desligar o som',
   unmute: 'Ligar o som',
   close: 'Fechar',
@@ -41,6 +42,10 @@ export default {
   hits: 'Acertos',
   accuracy: 'Precisão',
   loading: 'A carregar…',
+  offlineStatus: {
+    preparing: 'A preparar o modo offline…', ready: 'Já podes jogar offline',
+    offline: 'Estás a jogar offline', unavailable: 'Só com internet',
+  },
   error: 'Não foi possível carregar o jogo. Atualiza a página.',
   machine: 'Slop Machine',
   spinning: 'A rodar…',
