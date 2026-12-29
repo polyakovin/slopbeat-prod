@@ -27,6 +27,7 @@ export default {
   combo: '连击',
   field: {
     hold: '按住', perfect: '完美！', good: '不错！', miss: '错过了', stray: '打空了',
+    holdLonger: '按久一点',
     go: '开打！', hint: '落进圈里就点！',
   },
   pause: '暂停',

@@ -27,6 +27,7 @@ export default {
   combo: 'Kombo',
   field: {
     hold: 'TAHAN', perfect: 'SEMPURNA!', good: 'MANTAP!', miss: 'MELESET', stray: 'UPS!',
+    holdLonger: 'TAHAN LEBIH LAMA',
     go: 'AYO!', hint: 'KETUK DI LINGKARAN',
   },
   pause: 'Jeda',

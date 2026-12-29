@@ -27,6 +27,7 @@ export default {
   combo: 'コンボ',
   field: {
     hold: '長押し', perfect: '完璧！', good: 'ナイス！', miss: 'ミス', stray: '空振り',
+    holdLonger: 'もっと長く押して',
     go: 'いくよ！', hint: 'リングでタップ！',
   },
   pause: '一時停止',

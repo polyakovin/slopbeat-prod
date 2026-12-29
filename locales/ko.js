@@ -27,6 +27,7 @@ export default {
   combo: '콤보',
   field: {
     hold: '꾹 누르기', perfect: '완벽해!', good: '좋아!', miss: '놓쳤어!', stray: '헛스윙!',
+    holdLonger: '더 길게 눌러!',
     go: '시작!', hint: '원에 맞춰 탭!',
   },
   pause: '일시 정지',

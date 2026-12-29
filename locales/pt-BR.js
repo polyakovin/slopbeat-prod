@@ -27,6 +27,7 @@ export default {
   combo: 'Combo',
   field: {
     hold: 'SEGURE', perfect: 'PERFEITO!', good: 'BOA!', miss: 'ERROU', stray: 'OPA!',
+    holdLonger: 'SEGURE MAIS',
     go: 'VAI!', hint: 'TOQUE NO CÍRCULO',
   },
   pause: 'Pausar',

@@ -27,6 +27,7 @@ export default {
   combo: 'Kombo',
   field: {
     hold: 'HALTEN', perfect: 'PERFEKT!', good: 'STARK!', miss: 'DANEBEN', stray: 'UPS!',
+    holdLonger: 'LÄNGER HALTEN',
     go: 'LOS!', hint: 'IM RING TIPPEN',
   },
   pause: 'Pause',

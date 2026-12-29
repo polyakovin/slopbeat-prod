@@ -5,9 +5,9 @@ import { cast } from './cast.js';
 export const monsterLives = 3;
 
 const levels = {
-  easy:   { column: 0, window: .210, perfect: .095, release: .135 },
-  normal: { column: 1, window: .180, perfect: .080, release: .110 },
-  hard:   { column: 2, window: .145, perfect: .065, release: .085 },
+  easy:   { column: 0, early: .260, late: .220, perfect: .095, release: .165 },
+  normal: { column: 1, early: .245, late: .200, perfect: .080, release: .140 },
+  hard:   { column: 2, early: .230, late: .180, perfect: .065, release: .115 },
 };
 
 export function makeChart(difficulty, beats = Infinity, available, patterns = bars) {
@@ -116,10 +116,13 @@ export class Round {
   }
 
   press(lane, time) {
+    // Ignore the count-in up to the same inclusive boundary as any other note.
+    const early = this.level.early + epsilon;
+    if (!this.notes.length || this.notes[0].time - time > early) return;
     this.update(time);
     const note = this.notes.find(n => n.lane === lane && pending(n));
     if (note?.state === 'holding') return;
-    if (!note || note.time - time > this.level.window + epsilon) {
+    if (!note || note.time - time > early) {
       this.strays++;
       this.combo = 0;
       this.score = Math.max(0, this.score - 30);
@@ -150,8 +153,8 @@ export class Round {
     const due = [];
     for (const note of this.notes) {
       if (note.time > time) break;
-      if (note.state === 'waiting' && note.time + this.level.window < time - epsilon) {
-        due.push({ note, at: note.time + this.level.window, grade: null });
+      if (note.state === 'waiting' && note.time + this.level.late < time - epsilon) {
+        due.push({ note, at: note.time + this.level.late, grade: null });
       } else if (note.state === 'holding' && note.end <= time + epsilon) {
         due.push({ note, at: note.end, grade: note.grade });
       }

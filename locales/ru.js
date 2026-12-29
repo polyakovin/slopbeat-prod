@@ -27,6 +27,7 @@ export default {
   combo: 'Комбо',
   field: {
     hold: 'ДЕРЖИ', perfect: 'ИДЕАЛ!', good: 'ЕСТЬ!', miss: 'МИМО', stray: 'ПУСТО',
+    holdLonger: 'ДЕРЖИ ДОЛЬШЕ',
     go: 'В БИТ!', hint: 'БЕЙ В КРУГЕ',
   },
   pause: 'Пауза',

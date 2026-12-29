@@ -400,7 +400,7 @@ function press(lane, id) {
   if (state !== 'playing' || inputs[lane] !== null) return;
   inputs[lane] = id;
   currentTime = audio.time();
-  if (currentTime >= round.notes[0].time - round.level.window) round.press(lane, currentTime);
+  round.press(lane, currentTime);
 }
 function release(id) {
   const lane = inputs.indexOf(id);

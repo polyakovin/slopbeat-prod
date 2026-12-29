@@ -27,6 +27,7 @@ export default {
   combo: 'Combo',
   field: {
     hold: 'TIENI', perfect: 'PERFETTO!', good: 'BENE!', miss: 'MANCATO', stray: 'OPS!',
+    holdLonger: 'TIENI PREMUTO',
     go: 'VIA!', hint: 'TOCCA NEL CERCHIO',
   },
   pause: 'Metti in pausa',

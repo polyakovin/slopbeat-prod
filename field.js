@@ -482,15 +482,17 @@ export class Field {
       }
       ring(ctx, cx, target, size * .61, yellow, size * .05, clamp((time - note.time) / (note.end - note.time)));
     }
-    for (const { type, lane, at, grade } of this.effects) {
+    for (const { type, lane, at, grade, note } of this.effects) {
       const age = time - at;
       if (type === 'hold' || age >= .42) continue;
       const hit = type === 'hit';
       const perfect = grade === 'perfect';
       ctx.globalAlpha = clamp((.42 - age) / .14);
-      const word = labels[hit ? grade : type];
-      text(ctx, word, x[lane], target + size * (.9 - age * .31), size * .23,
-        hit ? (perfect ? yellow : '#fff') : '#ff7699', -.1, laneTextWidth);
+      const brokenHold = type === 'miss' && note.grade != null;
+      const word = brokenHold ? labels.holdLonger : labels[hit ? grade : type];
+      const y = target + size * ((brokenHold ? .85 : .9) - age * .31);
+      text(ctx, word, x[lane], y, size * .23,
+        hit ? (perfect ? yellow : '#fff') : '#ff7699', brokenHold ? -.035 : -.1, laneTextWidth);
       ctx.globalAlpha = 1;
     }
     for (const { note } of holds) {
