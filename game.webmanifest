@@ -8,12 +8,12 @@
   "theme_color": "#090933",
   "icons": [
     {
-      "src": "assets/art/icon-192.png?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378",
+      "src": "assets/art/icon-192.png?v=c3e546e62a8d7463ec5de0931689973a2d6f3c23",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "assets/art/icon-512.png?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378",
+      "src": "assets/art/icon-512.png?v=c3e546e62a8d7463ec5de0931689973a2d6f3c23",
       "sizes": "512x512",
       "type": "image/png"
     }

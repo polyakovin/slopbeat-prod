@@ -1,4 +1,4 @@
-import { version, files } from './offline-files.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { version, files } from './offline-files.js?v=c3e546e62a8d7463ec5de0931689973a2d6f3c23';
 
 const scope = self.registration.scope;
 const base = new URL(scope).pathname;
@@ -12,7 +12,8 @@ const entry = address('index.html');
 // and images already referenced by index.html are needed before taking control.
 function inShell(path) {
   return !path.startsWith('assets/') || path.startsWith('assets/fonts/') ||
-    /^assets\/art\/(logo|portrait|skyline|banana|fish|octo)\.webp$/.test(path);
+    path === 'assets/weapons/hammer.webp' ||
+    /^assets\/art\/(logo|portrait|skyline|banana|banana-hit|fish|octo)\.webp$/.test(path);
 }
 
 async function reuseMedia(cache, previous) {
