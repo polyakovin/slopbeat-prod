@@ -22,7 +22,6 @@ function save() {
 
 const menu = $('#menu');
 const game = $('#game');
-const pads = $$('.pad');
 const dialog = $('#popup');
 const notice = $('#notice');
 const audio = new AudioPlayer(saved.muted);
@@ -289,7 +288,6 @@ function stop() {
   audio.stop();
   cancelAnimationFrame(frame);
   inputs.fill(null);
-  pads.forEach(pad => pad.classList.remove('down'));
 }
 function home() {
   stop();
@@ -358,7 +356,6 @@ function finish() {
 function press(lane, id) {
   if (state !== 'playing' || inputs[lane] !== null) return;
   inputs[lane] = id;
-  pads[lane].classList.add('down');
   currentTime = audio.time();
   if (currentTime >= round.notes[0].time - round.level.window) round.press(lane, currentTime);
 }
@@ -366,7 +363,6 @@ function release(id) {
   const lane = inputs.indexOf(id);
   if (lane === -1 || state !== 'playing') return;
   inputs[lane] = null;
-  pads[lane].classList.remove('down');
   currentTime = audio.time();
   round.release(lane, currentTime);
 }
