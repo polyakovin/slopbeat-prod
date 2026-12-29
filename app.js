@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { makeChart, Round } from './rhythm.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { songs } from './songs.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { inventory, recordsFor, spin } from './rewards.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { openMachine, disc } from './machine.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { cast, loadCast, sprite } from './cast.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { loadWeapons } from './weapons.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { languages, selectLanguage } from './i18n.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { AudioPlayer } from './audio.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { Slime } from './slime.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
-import { Field, scaleCanvas } from './field.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
+import { asset } from './assets.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { makeChart, Round } from './rhythm.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { songs } from './songs.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { inventory, recordsFor, spin } from './rewards.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { openMachine, disc } from './machine.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { cast, loadCast, sprite } from './cast.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { loadWeapons } from './weapons.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { languages, selectLanguage } from './i18n.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { AudioPlayer } from './audio.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { Slime } from './slime.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
+import { Field, scaleCanvas } from './field.js?v=2d51006ac3d98a8445204fa8b5a0dc63d4ea844b';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -237,9 +237,23 @@ async function openGallery() {
 }
 $('#galleryBtn').onclick = openGallery;
 
-function updateHud() {
+const combo = $('#combo');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let comboPulse;
+
+function updateHud(type) {
+  if (type === 'hold') return;
   $('#score').textContent = format(round.score);
-  $('#combo').textContent = '×' + format(round.combo);
+  combo.textContent = '×' + format(round.combo);
+  comboPulse?.cancel();
+  if (type === 'hit' && !reducedMotion.matches && combo.animate) {
+    comboPulse = combo.animate([
+      { scale: '.92 1.08', color: 'white' },
+      { scale: '1.24', color: '#fffbd5', offset: .2 },
+      { scale: '.96 1.03', offset: .65 },
+      { scale: '1' },
+    ], 260);
+  }
 }
 
 function judgement(event) {
@@ -251,7 +265,7 @@ function judgement(event) {
     saved.kills[id] = (saved.kills[id] || 0) + 1;
     save();
   }
-  updateHud();
+  updateHud(event.type);
 }
 
 function tick() {
@@ -313,6 +327,7 @@ $('#playBtn').onclick = start;
 
 function stop() {
   audio.stop();
+  comboPulse?.cancel();
   cancelAnimationFrame(frame);
   inputs.fill(null);
 }
