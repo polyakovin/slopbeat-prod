@@ -1,5 +1,7 @@
 import { makeChart, Round } from './rhythm.js';
-import { timing } from './hityao.js';
+import { songs } from './songs.js';
+import { inventory, recordDefeat, recordsFor } from './rewards.js';
+import { openMachine, disc } from './machine.js';
 import { cast, loadCast, sprite } from './cast.js';
 import { loadWeapons } from './weapons.js';
 import { languages, selectLanguage } from './i18n.js';
@@ -24,7 +26,7 @@ const menu = $('#menu');
 const game = $('#game');
 const dialog = $('#popup');
 const notice = $('#notice');
-const audio = new AudioPlayer(saved.muted);
+const audio = new AudioPlayer(saved.muted, songs[inventory(saved).song].file);
 const portraits = loadCast();
 const visuals = Promise.all([
   portraits, loadWeapons(),
@@ -56,10 +58,18 @@ function applyLanguage() {
 }
 
 function updateMenu() {
+  const { available, spins, song } = inventory(saved);
   $('#levelBtn').dataset.level = saved.difficulty;
   $('#difficulty').textContent = t.levels[saved.difficulty][0];
-  $('#record').textContent = format(saved.records[saved.difficulty] || 0);
+  $('#record').textContent = format(recordsFor(saved, song)[saved.difficulty] || 0);
   $('#galleryBtn').hidden = !cast.some(m => saved.kills[m.id] > 0);
+  $('#machineBtn b').textContent = format(spins);
+  $('#machineBtn b').hidden = !spins;
+  $('#machineBtn b').setAttribute('aria-label', t.spins + ' ' + format(spins));
+  $('#musicBtn').hidden = available.music.length < 2;
+  $('#musicBtn').title = songs[song].name;
+  $('#musicBtn').setAttribute('aria-label', t.music + ' · ' + songs[song].name);
+  audio.selectMusic(songs[song].file);
   for (const button of $$('.sound')) {
     button.setAttribute('aria-label', saved.muted ? t.unmute : t.mute);
     button.querySelector('use').setAttribute('href', saved.muted ? '#muted' : '#speaker');
@@ -115,10 +125,11 @@ $('#languageBtn').onclick = () => {
 };
 
 $('#levelBtn').onclick = () => {
+  const records = recordsFor(saved, inventory(saved).song);
   const choices = Object.entries(t.levels).map(([id, [name, help]]) =>
     `<button class="choice" data-level="${id}" aria-pressed="${id === saved.difficulty}">
       <i class="bars"><i></i><i></i><i></i></i>${name}
-      <strong>${icon('cup')}${format(saved.records[id] || 0)}</strong>
+      <strong>${icon('cup')}${format(records[id] || 0)}</strong>
       <small>${help}</small>
     </button>`).join('');
   show(t.difficulty, '<div class="choices">' + choices + '</div>');
@@ -132,13 +143,37 @@ $('#levelBtn').onclick = () => {
   }
 };
 
+$('#musicBtn').onclick = () => {
+  const { available, song } = inventory(saved);
+  const tracks = available.music.map(id =>
+    `<button data-song="${id}" aria-pressed="${id === song}">${disc(id)}${songs[id].name}</button>`).join('');
+  show(t.music, `<div class="song-list">${tracks}</div>`);
+  for (const button of $$('.song-list button')) {
+    button.onclick = () => {
+      saved.song = button.dataset.song;
+      save();
+      updateMenu();
+      dialog.close();
+    };
+  }
+};
+
+function machine() {
+  if (state === 'finished') home();
+  openMachine({ saved, t, format, audio, show, start, onPrize() {
+    save();
+    updateMenu();
+  } });
+}
+$('#machineBtn').onclick = machine;
+
 $('#helpBtn').onclick = () => {
   show(t.help, `
     <p class="description">${t.intro}</p>
-    <div class="how"><span><img src="./assets/weapons/hammer.svg" alt="${t.hammer}"></span>
+    <div class="how"><span><img src="./assets/weapons/hammer.svg" alt="${t.weaponNames.hammer}"></span>
       <div><b>${t.tap}</b><p class="description">${t.tapHint}</p></div>
     </div>
-    <div class="how"><span><img src="./assets/weapons/chainsaw.svg" alt="${t.chainsaw}"></span>
+    <div class="how"><span><img src="./assets/weapons/chainsaw.svg" alt="${t.weaponNames.chainsaw}"></span>
       <div><b>${t.hold}</b><p class="description">${t.holdHint}</p></div>
     </div>
     <p class="desktop description">${t.keyboard}</p>
@@ -223,7 +258,7 @@ function judgement(event) {
   if (event.defeated) {
     const id = cast[event.target.monster].id;
     if (!saved.kills[id]) unlocked++;
-    saved.kills[id] = (saved.kills[id] || 0) + 1;
+    recordDefeat(saved, id);
     save();
   }
   updateHud();
@@ -261,8 +296,10 @@ async function launch(newRound) {
       offset = 0;
       unlocked = 0;
       field = new Field($('#field'), t);
+      const { available, song } = inventory(saved);
+      const { timing, bars } = songs[song];
       const beats = (audio.duration - timing.offset) / timing.secondsPerBeat;
-      const chart = makeChart(saved.difficulty, beats, cast.length);
+      const chart = makeChart(saved.difficulty, beats, available, bars);
       round = new Round(chart, timing, saved.difficulty, judgement);
     }
     field.resize();
@@ -328,9 +365,11 @@ window.addEventListener('resize', () => {
 function finish() {
   stop();
   state = 'finished';
-  const record = round.score > (saved.records[saved.difficulty] || 0);
+  const { song, spins } = inventory(saved);
+  const records = recordsFor(saved, song);
+  const record = round.score > (records[saved.difficulty] || 0);
   if (record) {
-    saved.records[saved.difficulty] = round.score;
+    records[saved.difficulty] = round.score;
     save();
   }
   const stat = (title, value) => `<div><b>${value}</b>${title}</div>`;
@@ -345,10 +384,14 @@ function finish() {
       </div>
     </div>
     <button class="primary" id="againBtn">${icon('retry')}${t.again}</button>
+    <button class="machine-button" id="resultMachine">${icon('slots')}${t.machine}
+      ${spins ? '<b>' + format(spins) + '</b>' : ''}
+    </button>
     <div class="row"><button class="minor" id="homeBtn">${icon('home')}${t.menu}</button>
       ${cast.some(m => saved.kills[m.id]) ? '<button class="minor" id="collection">' + icon('book') + t.gallery + '</button>' : ''}
     </div>`);
   $('#againBtn').onclick = start;
+  $('#resultMachine').onclick = machine;
   $('#homeBtn').onclick = home;
   if ($('#collection')) $('#collection').onclick = () => { home(); openGallery(); };
 }

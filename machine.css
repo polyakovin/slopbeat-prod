@@ -1,0 +1,142 @@
+/* Menu shortcut and music picker */
+.machine-button {
+  flex: 1; gap: .55em; padding: 0 .6em; height: clamp(46px,7.2dvh,76px);
+  font-size: clamp(1rem,2.5dvh,1.55rem); font-weight: 900; text-transform: uppercase;
+  letter-spacing: -.025em; border-radius: .84em; border: 3px solid var(--ink);
+  background: linear-gradient(175deg,#ce267a,#b40d64 60%,#9e0d60 61%);
+  transform: skew(-6deg); text-shadow: 1px 2px #58093d;
+  box-shadow: inset 0 0 0 2px #ff71c2, inset 0 5px 0 #ff409e, 0 4px var(--ink);
+}
+.machine-button svg { width: 2em; height: 2em; transform: skew(6deg) rotate(-8deg); }
+.machine-button b {
+  display: grid; place-items: center; font-size: .85em; color: var(--ink); text-shadow: none;
+  min-width: 1.65em; padding: 0 .28em; height: 1.65em; background: var(--yellow);
+  border-radius: 1em; transform: skew(6deg); box-shadow: 0 2px 0 #ff8905, 0 0 0 2px var(--ink);
+}
+#resultMachine { width: 100%; margin-top: 20px; height: 52px; font-size: min(4.6vw,1.2rem); }
+#resultMachine + .row { margin-top: 12px; }
+#musicBtn { flex: none; height: auto; width: clamp(46px,7.2dvh,76px); }
+#musicBtn svg { fill: var(--cyan); stroke: none; width: 1.65em; height: 1.65em; }
+.song-list { display: grid; gap: 10px; }
+.song-list button {
+  background: #29265b; border-radius: 16px; border: 2px solid #615996;
+  justify-content: start; padding: 10px; gap: .9em; font-size: 1.12rem;
+}
+.song-list button[aria-pressed=true] { border-color: var(--yellow); color: var(--yellow); }
+.song-list button[aria-pressed=true]::after {
+  content: ''; width: .72em; height: .4em; margin-left: auto; margin-right: .25em;
+  border: solid currentColor; border-width: 0 0 .2em .2em; transform: rotate(-45deg);
+}
+.disc {
+  --label: #ff3283;
+  display: grid; place-items: center; position: relative; width: 2.55em; aspect-ratio: 1; flex: none;
+  background: radial-gradient(circle,#fff 0 6%,var(--label) 7% 28%,#151332 29% 33%,transparent 34%),
+    repeating-radial-gradient(circle,transparent 0 5%,#b4aaff3b 6% 7%),
+    conic-gradient(from -50deg,#0c0828,#7e72c3 10%,#130d37 20% 51%,#7067b7 60%,#110930 70%);
+  border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ink), 0 3px 0 #05031d55;
+  transform: rotate(-12deg);
+}
+.disc.neon-rush { --label: #21eeff; }
+.disc.bubble-riot { --label: #ffda13; }
+.disc svg {
+  position: absolute; width: 54%; height: 54%; right: -9%; top: -3%;
+  fill: var(--label); stroke: #0c0828; stroke-width: 10; paint-order: stroke;
+  stroke-linejoin: round; overflow: visible; filter: drop-shadow(0 2px white);
+}
+
+/* Three independently stopping strips behind a single lit marquee. */
+dialog.machine {
+  width: min(94vw,460px);
+  background: radial-gradient(ellipse at 50% 10%,#5032a9,transparent 65%),#191444;
+  box-shadow: 0 7px var(--ink), inset 0 0 0 3px #9476fd, inset 0 0 0 7px #422a89;
+}
+.machine .panel { padding: clamp(12px,2.6dvh,24px) clamp(16px,5vw,28px) 26px; }
+.machine h2 { font-size: clamp(1.21rem,6.5vw,2rem); line-height: 1.05; }
+.machine #contents { margin-top: clamp(12px,2dvh,18px); text-align: center; }
+.cabinet {
+  position: relative; padding: 5% 2% 5%; border: 4px solid var(--ink); border-radius: 22px;
+  background: linear-gradient(170deg,#ff75bc,#f01c72 27%,#ce106c 68%,#ff479e);
+  box-shadow: 0 5px var(--ink), inset 0 3px #ffadce, inset 0 -3px #97084b, 0 0 30px #fb217855;
+}
+.cabinet::before,.cabinet::after {
+  content: ''; position: absolute; left: 5%; width: 90%; height: 10%;
+  background: radial-gradient(circle,#fffde7 0 22%,#ffe037 25% 35%,#cb5612 38% 42%,transparent 45%) left center / 8.333% 100%;
+}
+.cabinet::before { top: 1%; }
+.cabinet::after { bottom: 1%; }
+.cabinet.spinning::before,.cabinet.spinning::after { animation: lamps .45s infinite alternate; }
+@keyframes lamps { to { filter: brightness(1.4) drop-shadow(0 0 3px yellow); } }
+.reels {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 5px;
+  border-radius: 13px; background: var(--ink); box-shadow: 0 2px #ff98dc;
+}
+.reel {
+  position: relative; overflow: hidden; aspect-ratio: .82; border-radius: 8px;
+  background: linear-gradient(#8475bb,#eee4ff 18%,#fff 42% 64%,#efe1ff 82%,#8f7dc9);
+}
+.reel::before,.reel::after {
+  content: ''; position: absolute; top: 47%; border-block: 5px solid transparent;
+  border-left: 5px solid #d61666;
+}
+.reel::after { right: 0; rotate: 180deg; }
+.reel::before { left: 0; }
+.reel > div { display: grid; grid-auto-rows: 100%; place-items: center; width: 100%; height: 100%; }
+.reel img { width: 94%; height: 90%; object-fit: contain; filter: drop-shadow(0 3px 0 #20114a36); }
+.reel .disc { width: 77%; }
+.machine-counts {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 20px 0 0; padding: 0 2%;
+  font-size: clamp(.75rem,3.6vw,.95rem); color: #d6cffa; font-weight: 600;
+}
+.machine-counts div + div { border-left: 1px solid #8478ca; }
+.machine-counts b { display: block; color: var(--cyan); font-size: 1.35em; font-weight: 900; }
+.payout {
+  display: grid; place-content: center; min-height: 4.4em; text-wrap: balance;
+  margin: .6em 0 .85em; border-radius: 16px; background: #0f0b31;
+  font-size: clamp(.94rem,4vw,1.1rem); padding: .55em; color: #eeeaff;
+}
+.payout small { color: #e0cdff; }
+.prizeName { color: var(--yellow); font-weight: 900; font-size: 1.35em; animation: reveal .22s ease-out; }
+.balance { display: flex; align-items: center; gap: .55em; font-weight: 800; font-size: 1.2em; }
+.balance b,#spinBtn b {
+  display: grid; place-items: center; padding-inline: .36em; height: 1.65em; min-width: 1.65em;
+  border-radius: 1em; color: var(--ink); background: var(--yellow); font-weight: 900;
+}
+#spinBtn b { font-size: .73em; color: var(--yellow); background: var(--ink); }
+#spinBtn:disabled { cursor: wait; filter: saturate(.55); }
+#spinBtn svg { width: 1em; height: 1em; }
+.machine-action { padding-inline: 4%; }
+.earn { font-size: .88rem; color: #d1cef0; margin-top: 1.5em; text-wrap: balance; }
+.earn:empty { margin-top: .35em; }
+.meter { display: flex; gap: .8em; align-items: center; justify-content: center; font-weight: 800; margin-top: .55em; }
+.meter progress {
+  appearance: none; width: 62%; height: .64em; border: none; border-radius: 1em; background: #464076;
+  overflow: hidden; accent-color: var(--cyan);
+}
+.meter progress::-webkit-progress-bar { background: #464076; }
+.meter progress::-webkit-progress-value { background: var(--cyan); }
+.meter progress::-moz-progress-bar { background: var(--cyan); }
+@media (max-height: 670px) {
+  .machine .panel { padding-block: 12px 18px; }
+  .machine .cabinet { max-width: 305px; margin: auto; padding-block: 13px; }
+  .machine .reel { aspect-ratio: .95; }
+  .machine-counts { margin-top: 14px; }
+  .payout { min-height: 3.7em; margin-block: .52em .7em; }
+  .earn { font-size: .79rem; }
+}
+@media (max-width: 400px) {
+  .machine-button { font-size: min(4.55vw,1rem); gap: .38em; padding-inline: .35em; }
+  .machine-button svg { width: 1.95em; }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .machine-button { height: 44px; font-size: min(2.5vw,1rem); }
+  dialog.machine { width: min(94vw,740px); }
+  .machine #contents { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: center; }
+  .cabinet { grid-row: 1/3; width: 100%; }
+  .machine-counts { grid-row: 3; font-size: .72rem; }
+  .payout { font-size: .85rem; margin: 0; }
+  .machine .reel { aspect-ratio: 1; }
+  .machine .primary { font-size: 1rem; }
+  .machine .panel { padding-top: 8px; }
+  .machine h2 { font-size: 1.35rem; }
+  .earn { margin-top: 10px; }
+}

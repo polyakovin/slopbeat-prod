@@ -1,5 +1,6 @@
 import { bars } from './hityao.js';
 import { holdWeapons, tapWeapons } from './weapons.js';
+import { cast } from './cast.js';
 
 export const monsterLives = 3;
 
@@ -9,12 +10,17 @@ const levels = {
   hard:   { column: 2, window: .145, perfect: .065, release: .085 },
 };
 
-export function makeChart(difficulty, beats = Infinity, monsterCount = 15) {
+export function makeChart(difficulty, beats = Infinity, available, patterns = bars) {
   const { column } = levels[difficulty];
+  // Keep global sprite indices even if only a few non-adjacent species are unlocked.
+  const monsters = cast.flatMap(({ id }, index) =>
+    !available || available.creatures.includes(id) ? [index] : []);
+  const taps = tapWeapons.filter(id => !available || available.arsenal.includes(id));
+  const holds = holdWeapons.filter(id => !available || available.arsenal.includes(id));
   const chart = [];
-  let taps = 0, holds = 0;
+  let tapIndex = 0, holdIndex = 0;
   // The first four beats are reserved for the count-in.
-  for (const [index, row] of bars.entries()) {
+  for (const [index, row] of patterns.entries()) {
     const bar = index + 1;
     const pattern = row[column];
     for (let slot = 0; slot < pattern.length; slot++) {
@@ -24,11 +30,10 @@ export function makeChart(difficulty, beats = Infinity, monsterCount = 15) {
       if (beat + length > beats - 2) continue;
       for (let lane = 0; lane < 2; lane++) {
         if (key !== 'x' && key.toLowerCase() !== 'lr'[lane]) continue;
-        const pass = Math.floor(chart.length / monsterCount);
-        const monster = (chart.length + 4 * pass) % monsterCount;
+        const monster = monsters[chart.length % monsters.length];
         const weapon = length
-          ? holdWeapons[holds++ % holdWeapons.length]
-          : tapWeapons[taps++ % tapWeapons.length];
+          ? holds[holdIndex++ % holds.length]
+          : taps[tapIndex++ % taps.length];
         chart.push({ beat, lane, length, weapon, monster });
       }
     }

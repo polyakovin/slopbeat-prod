@@ -1,8 +1,15 @@
 import { weapons } from './weapons.js';
 
 // Music playback and input judgement share the same hardware clock.
-const files = { music: 'music.mp3', smash: 'smash.wav' };
+const files = { tick: 'hit.wav', smash: 'smash.wav' };
 for (const id of weapons) files[id] = 'weapons/' + id + '.wav';
+
+function load(file) {
+  return fetch('./assets/audio/' + file).then(r => {
+    if (!r.ok) throw Error(file);
+    return r.arrayBuffer();
+  }).catch(() => null);
+}
 
 // Leave normal levels untouched and round off peaks when two attacks coincide.
 // The half-gain input gives the shaper room for peaks up to twice full scale.
@@ -21,18 +28,21 @@ function mixer(ctx, output) {
 }
 
 export class AudioPlayer {
-  constructor(muted) {
+  constructor(muted, file) {
     this.muted = muted;
     this.files = {};
     this.buffers = {};
     this.effects = new Set();
     this.holds = [null, null];
-    for (const [key, file] of Object.entries(files)) {
-      this.files[key] = fetch('./assets/audio/' + file).then(r => {
-        if (!r.ok) throw Error(file);
-        return r.arrayBuffer();
-      }).catch(() => null);
-    }
+    for (const [key, path] of Object.entries(files)) this.files[key] = load(path);
+    this.selectMusic(file);
+  }
+
+  selectMusic(file) {
+    if (file === this.musicFile) return;
+    this.musicFile = file;
+    this.musicBytes = load(file);
+    this.buffers.music = null;
   }
 
   // WebKit can silence ambient Web Audio with the phone's ringer switch.
@@ -52,9 +62,14 @@ export class AudioPlayer {
     } catch { /* Keep using Web Audio if the browser denies the change. */ }
   }
 
-  readyForRound() {
+  async readyForRound() {
     if (!this.muted) this.setPlayback(true);
-    return this.ready();
+    await this.ready();
+    if (!this.buffers.music) {
+      const bytes = await this.musicBytes;
+      if (!bytes) throw Error(this.musicFile);
+      this.buffers.music = await this.context.decodeAudioData(bytes);
+    }
   }
 
   async ready() {

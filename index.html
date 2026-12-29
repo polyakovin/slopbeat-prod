@@ -15,6 +15,7 @@
   <link rel="preload" href="./assets/art/portrait.webp" as="image" media="(max-aspect-ratio: 3/4)">
   <link rel="preload" href="./assets/fonts/rubik-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="machine.css">
   <title>Slop Beat</title>
 </head>
 <body>
@@ -39,6 +40,21 @@
   <symbol id="note" viewBox="0 0 58 72"><path d="M23 47V3c14 7 28 10 30 27-8-7-16-7-20-8v32C34 68 9 74 4 62c-4-11 11-18 19-15Z"/></symbol>
   <symbol id="pair" viewBox="0 0 76 75"><path d="M17 49V13L72 3v47C69 64 46 64 47 53c1-8 11-11 16-10V21l-36 7v28C24 75 1 75 2 62c0-8 9-12 15-13Z"/></symbol>
   <symbol id="star" viewBox="0 0 50 50"><path d="M26 0Q28 21 50 25Q28 28 24 50Q21 28 0 25Q22 22 26 0Z"/></symbol>
+  <symbol id="slots" viewBox="0 0 64 58">
+    <g stroke="#100932" stroke-width="3" stroke-linejoin="round">
+      <path d="M48 39h10V16" stroke="#100932" stroke-width="8"/>
+      <path d="M48 39h10V16" stroke="#fff" stroke-width="3"/>
+      <circle cx="57" cy="12" r="6" fill="#ff3a66"/>
+      <path d="M6 18Q6 2 27 2t21 16" fill="#ffb004"/>
+      <rect x="3" y="13" width="48" height="38" rx="6" fill="#7955ed"/>
+      <rect x="8" y="19" width="38" height="20" rx="3" fill="#fff9d9"/>
+      <path d="M21 20v18m12-18v18" stroke-width="2"/>
+      <path d="M7 44h40q5 0 5 5v6H2v-6q0-5 5-5Z" fill="#ffb004"/>
+      <path d="M21 50h12" stroke-width="4"/>
+    </g>
+    <path d="M14 23l5 6-5 6-4-6zm13 0 4 6-4 6-4-6zm13 0 4 6-4 6-5-6Z" stroke="none" fill="#ff1260"/>
+    <path d="M13 9h4m8-2h4m8 2h4M55 10l1-1" stroke="#fff" stroke-width="3"/>
+  </symbol>
 </svg>
 <main id="app">
   <img class="backdrop wide" src="./assets/art/skyline.webp" alt="">
@@ -71,6 +87,12 @@
       </div>
       <div class="menu-actions">
         <button id="playBtn" class="primary"><svg><use href="#play"/></svg><span data-text="play"></span></button>
+        <div class="row machine-row">
+          <button class="machine-button" id="machineBtn" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#slots"/></svg><span data-text="machine"></span><b></b>
+          </button>
+          <button class="minor" id="musicBtn" data-label="music" aria-haspopup="dialog" hidden><svg><use href="#pair"/></svg></button>
+        </div>
         <div class="row">
           <button class="minor" id="levelBtn" data-label="difficulty" aria-haspopup="dialog"><i class="bars"><i></i><i></i><i></i></i><span id="difficulty"></span></button>
           <button class="minor" id="galleryBtn" hidden><svg><use href="#book"/></svg><span data-text="gallery"></span></button>
