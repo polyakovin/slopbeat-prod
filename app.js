@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { beatAt, makeChart, Round } from './rhythm.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { songs } from './songs.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { inventory, recordsFor, spin } from './rewards.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { openMachine, disc } from './machine.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { cast, loadCast, sprite } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { loadWeapons } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { languages, selectLanguage } from './i18n.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { AudioPlayer } from './audio.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { Slime } from './slime.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { Field, scaleCanvas } from './field.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { asset, cachedAssets } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { beatAt, makeChart, Round } from './rhythm.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { songs } from './songs.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { openMachine, disc } from './machine.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { cast, loadCast, sprite } from './cast.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { loadWeapons } from './weapons.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { languages, selectLanguage } from './i18n.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { AudioPlayer } from './audio.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { Slime } from './slime.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { Field, scaleCanvas } from './field.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -27,14 +27,13 @@ function save() {
 
 const menu = $('#menu');
 const game = $('#game');
+const skyline = $('.backdrop.wide');
 const dialog = $('#popup');
 const notice = $('#notice');
 const offlineStatus = $('#offlineStatus');
 const volume = $('#volume');
-const audio = new AudioPlayer(songs[inventory(saved).song].file);
-const portraits = loadCast();
+const audio = new AudioPlayer();
 const visuals = Promise.all([
-  portraits, loadWeapons(),
   ...Array.from(document.images, image => image.decode()),
   ...Array.from(document.fonts, font => font.load()),
 ]);
@@ -45,6 +44,46 @@ let state = 'menu';
 export const canRefresh = () => state === 'menu' && !dialog.open;
 let round, field, offset, frame, unlocked;
 let currentTime = 0;
+let roundSong;
+let offline = navigator.onLine ? null : await cachedAssets();
+const playable = () => lineup(saved, offline);
+let controlled, releaseStartup, lastSelection;
+const startup = new Promise(resolve => { releaseStartup = resolve; });
+
+function preload({ available, song }) {
+  return Promise.all([
+    visuals, loadCast(available.creatures), loadWeapons(available.arsenal),
+    audio.preload(available.arsenal, songs[song]?.file),
+  ]);
+}
+
+async function prepareMenu(selection) {
+  lastSelection = selection;
+  if (controlled) setOfflineStatus('preparing');
+  let status = 'unavailable';
+  try {
+    const [, , , sounds] = await preload(selection);
+    if (controlled && canStart(selection) && sounds.every(Boolean)) {
+      const files = await cachedAssets();
+      const cached = lineup(saved, files);
+      if (canStart(cached) && cached.song === selection.song &&
+          files.has('audio/hit.wav') && files.has('audio/smash.wav')) {
+        status = navigator.onLine ? 'ready' : 'offline';
+      }
+    }
+  } catch { /* Play reports failed preloads. */ }
+  if (selection === lastSelection) setOfflineStatus(status);
+}
+
+export async function prepareAssets(hasWorker) {
+  const local = navigator.onLine ? null : await cachedAssets();
+  if (local && navigator.onLine) return;
+  offline = local;
+  const first = controlled === undefined;
+  controlled = hasWorker;
+  if (first || state === 'menu') updateMenu({ load: true });
+  releaseStartup();
+}
 
 let t, format, percent;
 export function setOfflineStatus(status) {
@@ -70,18 +109,19 @@ function applyLanguage() {
   updateMenu();
 }
 
-function updateMenu() {
-  const { available, song } = inventory(saved);
+function updateMenu({ load = false } = {}) {
+  const selection = playable();
+  const { available, song = inventory(saved).song } = selection;
   $('#levelBtn').dataset.level = saved.difficulty;
   $('#difficulty').textContent = t.levels[saved.difficulty][0];
   $('#record').textContent = format(recordsFor(saved, song)[saved.difficulty] || 0);
-  $('#galleryBtn').hidden = !cast.some(m => saved.kills[m.id] > 0);
+  $('#galleryBtn').hidden = !available.creatures.some(id => saved.kills[id] > 0);
   const canChoose = available.music.length > 1;
   $('#musicBtn').hidden = !canChoose;
   $('#songTitle').hidden = canChoose;
   $(canChoose ? '#musicBtn span' : '#songTitle span').textContent = songs[song].name;
   $('#musicBtn').setAttribute('aria-label', t.music + ' · ' + songs[song].name);
-  audio.selectMusic(songs[song].file);
+  if (load && controlled !== undefined) prepareMenu(selection);
   updateSound();
 }
 
@@ -161,7 +201,7 @@ $('#languageBtn').onclick = () => {
 };
 
 $('#levelBtn').onclick = () => {
-  const records = recordsFor(saved, inventory(saved).song);
+  const records = recordsFor(saved, playable().song ?? inventory(saved).song);
   const choices = Object.entries(t.levels).map(([id, [name, help]]) =>
     `<button class="choice" data-level="${id}" aria-pressed="${id === saved.difficulty}">
       <i class="bars"><i></i><i></i><i></i></i>${name}
@@ -180,7 +220,7 @@ $('#levelBtn').onclick = () => {
 };
 
 $('#musicBtn').onclick = () => {
-  const { available, song } = inventory(saved);
+  const { available, song } = playable();
   const tracks = available.music.map(id =>
     `<button data-song="${id}" aria-pressed="${id === song}">${disc(id)}${songs[id].name}</button>`).join('');
   show(t.music, `<div class="song-list">${tracks}</div>`);
@@ -188,7 +228,7 @@ $('#musicBtn').onclick = () => {
     button.onclick = () => {
       saved.song = button.dataset.song;
       save();
-      updateMenu();
+      updateMenu({ load: true });
       dialog.close();
     };
   }
@@ -197,10 +237,10 @@ $('#musicBtn').onclick = () => {
 $('#helpBtn').onclick = () => {
   show(t.help, `
     <p class="description">${t.intro}</p>
-    <div class="how"><span><img src="${asset('weapons/hammer.svg')}" alt="${t.weaponNames.hammer}"></span>
+    <div class="how"><span><img src="${asset('weapons/hammer.webp')}" alt="${t.weaponNames.hammer}"></span>
       <div><b>${t.tap}</b><p class="description">${t.tapHint}</p></div>
     </div>
-    <div class="how"><span><img src="${asset('weapons/chainsaw.svg')}" alt="${t.weaponNames.chainsaw}"></span>
+    <div class="how"><span><img src="${asset('weapons/chainsaw.webp')}" alt="${t.weaponNames.chainsaw}"></span>
       <div><b>${t.hold}</b><p class="description">${t.holdHint}</p></div>
     </div>
     <p class="desktop description">${t.keyboard}</p>
@@ -209,10 +249,12 @@ $('#helpBtn').onclick = () => {
 };
 
 async function openGallery() {
-  const found = cast.filter(m => saved.kills[m.id] > 0);
+  const selection = playable();
+  const found = cast.filter(m => selection.available.creatures.includes(m.id) && saved.kills[m.id] > 0);
   if (!found.length) return;
   try {
-    await Promise.all([portraits, audio.ready().catch(() => {})]);
+    if (controlled === undefined) await Promise.all([audio.resume(), startup]);
+    await Promise.all([loadCast(found.map(m => m.id)), audio.ready().catch(() => {})]);
   } catch {
     if (state === 'menu' && !dialog.open) problem();
     return;
@@ -335,13 +377,18 @@ async function launch(newRound) {
   notice.textContent = t.loading;
   notice.hidden = false;
   try {
-    await Promise.all([visuals, audio.readyForRound()]);
+    // Unlock sound in the tap handler even on the very first, fast Play.
+    if (controlled === undefined) await Promise.all([audio.resume(), startup]);
+    const selection = playable();
+    if (newRound && !canStart(selection)) throw Error('Incomplete round');
+    await Promise.all([newRound && preload(selection), audio.readyForRound()]);
     menu.hidden = true;
     game.hidden = false;
     if (newRound) {
       unlocked = 0;
-      field = new Field($('#field'), t);
-      const { available, song } = inventory(saved);
+      field = new Field($('#field'), t, skyline);
+      const { available, song } = selection;
+      roundSong = song;
       const { timing, bars } = songs[song];
       const beats = beatAt(timing, audio.duration);
       const chart = makeChart(saved.difficulty, beats, available, bars);
@@ -377,9 +424,10 @@ function home() {
   stop();
   state = 'menu';
   dialog.close();
+  skyline.style.transform = '';
   game.hidden = true;
   menu.hidden = false;
-  updateMenu();
+  updateMenu({ load: true });
 }
 
 function pause() {
@@ -416,14 +464,18 @@ async function finish() {
   state = 'reward';
   stop();
   // A music prize selects the next song. Credit the round to the one just played.
-  const records = recordsFor(saved, inventory(saved).song);
+  const records = recordsFor(saved, roundSong);
   const record = round.score > (records[saved.difficulty] || 0);
   if (record) records[saved.difficulty] = round.score;
   const prize = spin(saved);
+  if (prize?.category === 'music' && offline && !playable().available.music.includes(prize.id)) {
+    saved.song = roundSong;
+  }
   if (record || prize) save();
   if (prize) {
-    if (prize.category === 'music') audio.selectMusic(songs[prize.id].file);
-    await openMachine({ saved, prize, t, format, audio, show });
+    const selection = playable();
+    preload(selection).catch(() => {});
+    await openMachine({ saved, prize, t, format, audio, show, lineup: selection.available });
   }
   state = 'finished';
   const stat = (title, value) => `<div><b>${value}</b>${title}</div>`;

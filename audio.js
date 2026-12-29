@@ -1,9 +1,7 @@
-import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { weapons } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { asset } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
-for (const id of weapons) files[id] = 'weapons/' + id + '.wav';
 
 function load(file) {
   return fetch(asset('audio/' + file)).then(r => {
@@ -29,21 +27,36 @@ function mixer(ctx, output) {
 }
 
 export class AudioPlayer {
-  constructor(file) {
+  constructor() {
     this.volume = 1;
     this.files = {};
+    this.decoding = {};
     this.buffers = {};
     this.effects = new Set();
     this.holds = [null, null];
-    for (const [key, path] of Object.entries(files)) this.files[key] = load(path);
-    this.selectMusic(file);
   }
 
-  selectMusic(file) {
-    if (file === this.musicFile) return;
-    this.musicFile = file;
-    this.musicBytes = load(file);
-    this.buffers.music = null;
+  preload(arsenal, file) {
+    this.arsenal = arsenal;
+    for (const key of this.keys()) {
+      this.files[key] ??= load(files[key] || 'weapons/' + key + '.wav').then(bytes => {
+        if (!bytes) delete this.files[key]; // Allow retry after reconnecting.
+        return bytes;
+      });
+    }
+    if (file !== this.musicFile) {
+      this.musicFile = file;
+      this.musicBytes = file && load(file).then(bytes => {
+        if (!bytes && this.musicFile === file) this.musicFile = null;
+        return bytes;
+      });
+      this.buffers.music = null;
+    }
+    return Promise.all([this.musicBytes, ...this.keys().map(key => this.files[key])]);
+  }
+
+  keys() {
+    return [...Object.keys(files), ...this.arsenal];
   }
 
   // WebKit can silence ambient Web Audio with the phone's ringer switch.
@@ -73,7 +86,7 @@ export class AudioPlayer {
     }
   }
 
-  async ready() {
+  resume() {
     if (!this.context) {
       this.context = new AudioContext({latencyHint: 'interactive'});
       this.master = this.context.createGain();
@@ -81,14 +94,24 @@ export class AudioPlayer {
       this.mix = mixer(this.context, this.master);
       this.master.gain.value = this.volume;
     }
-    const ctx = this.context;
-    const resume = ctx.resume();
-    this.decoding ??= Promise.all(Object.keys(files).map(async key => {
+    return this.context.resume();
+  }
+
+  async decode(key) {
+    try {
       const bytes = await this.files[key];
       if (!bytes) throw Error(key);
-      this.buffers[key] = await ctx.decodeAudioData(bytes);
-    }));
-    await Promise.all([resume, this.decoding]);
+      this.buffers[key] = await this.context.decodeAudioData(bytes);
+    } catch (error) {
+      delete this.files[key];
+      delete this.decoding[key];
+      throw error;
+    }
+  }
+
+  async ready() {
+    // A fast switch from the gallery to Play can share an in-flight decode.
+    await Promise.all([this.resume(), ...this.keys().map(key => this.decoding[key] ??= this.decode(key))]);
   }
 
   get duration() {

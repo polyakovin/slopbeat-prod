@@ -1,6 +1,7 @@
-import { cast } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { weapons } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { songs } from './songs.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { cast } from './cast.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { creatureFiles, weaponFiles } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { weapons, tapWeapons, holdWeapons } from './weapons.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { songs } from './songs.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 export const catalog = {
   creatures: cast.map(m => m.id),
@@ -25,6 +26,23 @@ export function inventory(saved) {
   }
   const song = available.music.includes(saved.song) ? saved.song : 'hityao';
   return { available, locked, song, remaining };
+}
+
+// Missing files limit a round, never ownership or the prize pool.
+export function lineup(saved, cached) {
+  const { available, song } = inventory(saved);
+  if (cached) {
+    const present = file => cached.has(file);
+    available.creatures = available.creatures.filter(id => creatureFiles(id).every(present));
+    available.arsenal = available.arsenal.filter(id => weaponFiles(id).every(present));
+    available.music = available.music.filter(id => present('audio/' + songs[id].file));
+  }
+  return { available, song: available.music.includes(song) ? song : available.music[0] };
+}
+
+export function canStart({ available, song }) {
+  const owned = id => available.arsenal.includes(id);
+  return !!song && available.creatures.length > 0 && tapWeapons.some(owned) && holdWeapons.some(owned);
 }
 
 export function spin(saved, random = Math.random) {

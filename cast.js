@@ -1,4 +1,4 @@
-import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { creatureFiles, picture } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 // Mouth anchors are fractions of the idle and hurt sprites, measured from the top left.
 // The spill colours are sampled by eye from each character's ink and highlights.
@@ -20,18 +20,10 @@ export const cast = [
   ['skull', [0.409, 0.559], [0.37, 0.688], '#ff53ab','#ffe228','#30e9ff'],
 ].map(([id, mouth, hurtMouth, ...colors]) => ({ id, mouth, hurtMouth, colors }));
 
-function picture(file) {
-  const image = new Image();
-  image.src = asset('art/' + file + '.webp');
-  return image;
-}
-
-export function loadCast() {
-  for (const monster of cast) {
-    monster.face = picture(monster.id);
-    monster.hurt = picture(monster.id + '-hit');
-  }
-  return Promise.all(cast.flatMap(m => [m.face.decode(), m.hurt.decode()]));
+export function loadCast(ids) {
+  return Promise.all(cast.filter(m => ids.includes(m.id)).map(async m => {
+    [m.face, m.hurt] = await Promise.all(creatureFiles(m.id).map(picture));
+  }));
 }
 
 export function sprite(ctx, picture, x, y, width, turn = 0, height = width * picture.naturalHeight / picture.naturalWidth) {

@@ -1,6 +1,6 @@
-import { timing, bars } from './hityao.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import * as tubular from './tubular-tunes.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import * as beaver from './beaver-march.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { timing, bars } from './hityao.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import * as tubular from './tubular-tunes.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import * as beaver from './beaver-march.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 export const songs = {
   hityao: { name: 'Bounce Back', file: 'music.mp3', timing, bars },

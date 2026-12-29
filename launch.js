@@ -39,16 +39,22 @@ async function refresh(allowed) {
   }
 }
 
-function prepareOffline(show, checkMenu) {
-  const unavailable = () => show('unavailable');
+function prepareOffline(show, prepareAssets, checkMenu) {
+  // Let the worker intercept media on the first visit. A slow or blocked
+  // registration must never prevent an online round.
+  const timeout = setTimeout(() => prepareAssets(false), 3500);
+  const report = controlled => {
+    clearTimeout(timeout);
+    prepareAssets(controlled);
+  };
+  const unavailable = () => report(false);
   if (!workers) return unavailable();
-  const report = () => show(navigator.onLine ? 'ready' : 'offline');
   const inspect = () => workers.controller?.postMessage('offline-status');
   workers.addEventListener('controllerchange', inspect);
   workers.addEventListener('message', event => {
     if (event.source !== workers.controller || event.data?.type !== 'offline-status') return;
     installed = event.data.version;
-    report();
+    report(true);
     if (installed !== current) checkMenu();
   });
 
@@ -67,7 +73,7 @@ function prepareOffline(show, checkMenu) {
     }
   }
   window.addEventListener('offline', () => {
-    if (installed !== undefined) report();
+    report(installed !== undefined);
   });
   window.addEventListener('online', prepare);
   prepare();
@@ -75,9 +81,9 @@ function prepareOffline(show, checkMenu) {
 
 // A saved game opens immediately, including on a slow or missing connection.
 if (workers?.controller || !await refresh(() => true)) {
-  const { canRefresh, setOfflineStatus } = await import('./app.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d');
+  const { canRefresh, setOfflineStatus, prepareAssets } = await import('./app.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378');
   const checkMenu = () => refresh(() => !document.hidden && canRefresh());
-  prepareOffline(setOfflineStatus, checkMenu);
+  prepareOffline(setOfflineStatus, prepareAssets, checkMenu);
   if (current) {
     if (workers?.controller) checkMenu();
     window.addEventListener('online', checkMenu);

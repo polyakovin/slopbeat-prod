@@ -1,4 +1,4 @@
-import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { picture, weaponFiles } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 export const tapWeapons = [
   'hammer', 'glove', 'sword', 'bomb', 'axe',
@@ -10,11 +10,8 @@ export const holdWeapons = ['chainsaw', 'rifle', 'flame', 'tesla', 'laser', 'dri
 export const weapons = [...tapWeapons, ...holdWeapons];
 export const weaponArt = {};
 
-export function loadWeapons() {
-  return Promise.all(weapons.map(id => {
-    const image = new Image();
-    image.src = asset('weapons/' + id + '.svg');
-    weaponArt[id] = image;
-    return image.decode();
+export function loadWeapons(ids) {
+  return Promise.all(ids.map(async id => {
+    weaponArt[id] = await picture(weaponFiles(id)[0]);
   }));
 }

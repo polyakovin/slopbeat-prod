@@ -1,12 +1,13 @@
-import { weaponArt } from './weapons.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { continuous, projectile } from './attacks.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { travel } from './flight.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { Slime } from './slime.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { cast, sprite } from './cast.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { weaponArt } from './weapons.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { continuous, projectile } from './attacks.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { travel } from './flight.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { Slime } from './slime.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { cast, sprite } from './cast.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 const colors = ['#23efff', '#ff489b'];
+const lightBars = [9, 6, 8, 4, 6, 3, 2];
 const ink = '#080624';
 const yellow = '#ffdf16';
 const pi = Math.PI;
@@ -140,9 +141,10 @@ function chord(ctx, left, right, y, diameter) {
 }
 
 export class Field {
-  constructor(canvas, { field, shouts }) {
+  constructor(canvas, { field, shouts }, skyline) {
     this.labels = field;
     this.shouts = shouts;
+    this.skyline = skyline;
     this.nextShoutBeat = 0;
     this.canvas = canvas;
     this.resize();
@@ -248,18 +250,23 @@ export class Field {
     drawBubble(this, this.bubble, target === this.bubble.target ? mouth : null, age, reduced.matches);
   }
 
-  backdrop() {
-    const { ctx, width, height, monsterY: y } = this;
+  backdrop(beat) {
+    const { ctx, width, height, monsterY: y, skyline } = this;
+    // Rock left and right over two beats, peaking on every beat in either direction.
+    const sway = reduced.matches ? 0 : Math.cos(beat * pi);
+    const pulse = sway ** 4;
+    if (skyline) skyline.style.transform = reduced.matches ? '' : `scale(${1 + .017 * pulse})`;
     const reach = Math.max(width, height);
     ctx.save();
     ctx.translate(width / 2, y);
-    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, height * .65);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, height * (.65 + .055 * pulse));
     glow.addColorStop(0, '#914aff');
     glow.addColorStop(.52, '#4723a3');
     glow.addColorStop(1, '#120b3900');
     ctx.fillStyle = glow;
     ctx.fillRect(-width / 2, -y, width, height);
     ctx.fillStyle = '#11055647';
+    ctx.rotate(.04 * sway);
     for (let i = 0; i < 28; i++) {
       ctx.rotate(pi / 14);
       ctx.beginPath();
@@ -269,6 +276,28 @@ export class Field {
       ctx.fill();
     }
     ctx.restore();
+
+    // Each step along the rail raises the next column by four lights.
+    const step = width * .026;
+    const rise = step / this.laneWidth * (this.target - this.horizon);
+    const block = rise / 4;
+    for (let lane = 0; lane < 2; lane++) {
+      ctx.save();
+      ctx.translate(lane * width, 0);
+      if (lane) ctx.scale(-1, 1);
+      ctx.fillStyle = colors[lane];
+      for (const [i, amplitude] of lightBars.entries()) {
+        const x = (i + .25) * step;
+        const bottom = this.target - (i + 2.75) * rise;
+        const accent = 1 + (i % 2 ? .3 : -.3) * sway;
+        const count = 5 + Math.round(amplitude * (.25 + pulse * accent));
+        for (let j = 0; j < count; j++) {
+          ctx.globalAlpha = j === count - 1 ? .78 : .14 + .36 * j / count;
+          ctx.fillRect(x, bottom - (j + 1) * block, step * .76, block * .72);
+        }
+      }
+      ctx.restore();
+    }
   }
 
   arena(round, holds, time, beat) {
@@ -489,7 +518,7 @@ export class Field {
     const laneTextWidth = this.laneWidth * .8;
     ctx.clearRect(0, 0, width, height);
     const beat = round.beatAt(time);
-    this.backdrop();
+    this.backdrop(beat);
     for (let lane = 0; lane < 2; lane++) {
       const note = round.activeNote(lane, time);
       const ready = note?.state === 'waiting';

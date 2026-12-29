@@ -1,10 +1,9 @@
-import { asset } from './assets.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { catalog, inventory } from './rewards.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
-import { songs } from './songs.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { asset, creatureFiles, weaponFiles } from './assets.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { catalog, inventory } from './rewards.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
+import { songs } from './songs.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const categories = Object.keys(catalog);
-const reelSymbols = Object.values(inventory({ kills: {} }).locked).flat();
 
 export function disc(id) {
   return `<span class="disc ${id}" aria-hidden="true">${icon('pair')}</span>`;
@@ -12,11 +11,11 @@ export function disc(id) {
 
 function symbol(id) {
   if (catalog.music.includes(id)) return disc(id);
-  const file = catalog.arsenal.includes(id) ? `weapons/${id}.svg` : `art/${id}.webp`;
+  const [file] = catalog.arsenal.includes(id) ? weaponFiles(id) : creatureFiles(id);
   return `<img src="${asset(file)}" alt="">`;
 }
 
-function rotate(reel, index, prize) {
+function rotate(reel, index, prize, reelSymbols) {
   // A whole window per symbol keeps the stopping position exact on resize.
   const count = 9 + 3 * index;
   const strip = reel.firstElementChild;
@@ -30,8 +29,9 @@ function rotate(reel, index, prize) {
   ], { duration: 930 + index * 330, easing: 'cubic-bezier(.20,.12,.22,1)' }).finished;
 }
 
-export async function openMachine({ saved, prize, t, format, audio, show }) {
-  const preview = ['avocado', 'rocket', 'skull'];
+export async function openMachine({ saved, prize, t, format, audio, show, lineup }) {
+  const reelSymbols = Object.values(lineup).flat();
+  const preview = [lineup.creatures[0], lineup.arsenal[0], lineup.creatures.at(-1)];
   show(t.machine, `
     <div class="cabinet" aria-hidden="true">
       <div class="reels">${preview.map(id => `<div class="reel"><div>${symbol(id)}</div></div>`).join('')}</div>
@@ -44,7 +44,7 @@ export async function openMachine({ saved, prize, t, format, audio, show }) {
   const reels = [...panel.querySelectorAll('.reel')];
   const { available, remaining } = inventory(saved);
   const { id, category } = prize;
-  const face = symbol(id);
+  const face = category === 'music' || reelSymbols.includes(id) ? symbol(id) : icon('cup');
   const counts = spinning => categories.map(key => {
     const count = available[key].length - (spinning && key === category ? 1 : 0);
     return `<div>${t[key]}<b>${format(count)}/${format(catalog[key].length)}</b></div>`;
@@ -53,7 +53,7 @@ export async function openMachine({ saved, prize, t, format, audio, show }) {
     panel.querySelector('.machine-counts').innerHTML = counts(true);
     cabinet.classList.add('spinning');
     await Promise.allSettled(reels.map(async (reel, i) => {
-      await rotate(reel, i, face);
+      await rotate(reel, i, face, reelSymbols);
       if (!audio.muted) audio.effect('tick', .5);
     }));
     cabinet.classList.remove('spinning');

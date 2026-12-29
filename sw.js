@@ -1,23 +1,45 @@
-import { version, files } from './offline-files.js?v=6fef79c4cd985a62e070b454476542ae3a36a47d';
+import { version, files } from './offline-files.js?v=dcb1d3477c8c2e332a7bd2f9f75ff275f4d49378';
 
 const scope = self.registration.scope;
 const base = new URL(scope).pathname;
 const prefix = 'slop-beat:' + scope + ':';
 const name = prefix + (version || 'local');
 const suffix = version ? '?v=' + version : '';
-const entry = new URL('index.html' + suffix, scope).href;
-const urls = new Set(Object.keys(files).map(path => new URL(path + suffix, scope).href));
+const address = path => new URL(path + suffix, scope).href;
+const entry = address('index.html');
+
+// The release manifest is an allowlist, not a download queue. Only the shell
+// and images already referenced by index.html are needed before taking control.
+function inShell(path) {
+  return !path.startsWith('assets/') || path.startsWith('assets/fonts/') ||
+    /^assets\/art\/(logo|portrait|skyline|banana|fish|octo)\.webp$/.test(path);
+}
+
+async function reuseMedia(cache, previous) {
+  // A matching digest lets a cached song survive e.g. a translation update.
+  const old = await caches.open(previous);
+  for (const request of await old.keys()) {
+    const path = new URL(request.url).pathname.slice(base.length);
+    if (inShell(path) || !files[path]) continue;
+    const response = await old.match(request);
+    if (!response) continue;
+    const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+    if ('sha256-' + btoa(String.fromCharCode(...new Uint8Array(digest))) === files[path]) {
+      await cache.put(address(path), response);
+    }
+  }
+}
 
 async function install() {
+  const previous = (await caches.keys()).filter(key => key.startsWith(prefix) && key !== name).at(-1);
   const cache = await caches.open(name);
-  // addAll commits only after every response succeeds. A failed upgrade
-  // leaves the active worker and its complete copy intact.
-  const requests = Object.entries(files).map(([path, integrity]) =>
-    new Request(new URL(path + suffix, scope), { integrity, cache: version ? 'default' : 'reload' }));
+  const requests = Object.keys(files).filter(inShell).map(path =>
+    new Request(address(path), { integrity: files[path], cache: version ? 'default' : 'reload' }));
   try {
     await cache.addAll(requests);
+    if (version && previous) await reuseMedia(cache, previous);
   } catch (error) {
-    if (!await cache.match(entry)) await caches.delete(name);
+    if (version || !await cache.match(entry)) await caches.delete(name);
     throw error;
   }
   await self.skipWaiting();
@@ -33,12 +55,27 @@ async function activate() {
 self.addEventListener('install', event => event.waitUntil(install()));
 self.addEventListener('activate', event => event.waitUntil(activate()));
 
-async function serve(request, key, cacheName) {
-  // Keep local edits visible on refresh without a build or a cache reset.
-  if (!version && self.navigator.onLine) {
-    try { return await fetch(request); } catch { /* The server may be offline. */ }
+async function serve(request, key, cacheName, path) {
+  // A direct local server should still show edits on refresh.
+  const local = !version && self.navigator.onLine;
+  const stored = await caches.match(key, { cacheName });
+  if (stored && !local) return stored;
+  if (cacheName !== name) return fetch(request);
+  try {
+    // Image requests can be no-cors. Fetch the allowlisted same-origin URL
+    // explicitly so the browser can verify the published integrity value.
+    const response = await fetch(key, { integrity: files[path] });
+    if (response.ok) {
+      try {
+        const cache = await caches.open(name);
+        await cache.put(key, response.clone());
+      } catch { /* Storage failure must not block online play. */ }
+    }
+    return response;
+  } catch (error) {
+    if (stored) return stored;
+    throw error;
   }
-  return await caches.match(key, { cacheName }) || fetch(request);
 }
 
 self.addEventListener('fetch', event => {
@@ -47,11 +84,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const path = url.pathname.slice(base.length);
   if (request.mode === 'navigate' && (!path || path === 'index.html')) {
-    event.respondWith(serve(request, entry, name));
-  } else if (urls.has(request.url)) {
-    event.respondWith(serve(request, request, name));
+    event.respondWith(serve(request, entry, name, 'index.html'));
+  } else if (Object.hasOwn(files, path) && request.url === address(path)) {
+    event.respondWith(serve(request, request.url, name, path));
   } else if (version && /^[a-f0-9]{40}$/.test(url.searchParams.get('v')) && Object.hasOwn(files, path)) {
-    event.respondWith(serve(request, request, prefix + url.searchParams.get('v')));
+    event.respondWith(serve(request, request.url, prefix + url.searchParams.get('v'), path));
   }
 });
 

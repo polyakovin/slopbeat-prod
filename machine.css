@@ -72,6 +72,7 @@ dialog.machine {
 .reel::before { left: 0; }
 .reel > div { display: grid; grid-auto-rows: 100%; place-items: center; width: 100%; height: 100%; }
 .reel img { width: 94%; height: 90%; object-fit: contain; filter: drop-shadow(0 3px 0 #20114a36); }
+.reel > div > svg { width: 77%; height: 77%; }
 .reel .disc { width: 77%; }
 .machine-counts {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 20px 0 0; padding: 0 2%;
