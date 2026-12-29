@@ -2,6 +2,7 @@ import { weaponArt } from './weapons.js';
 import { attack } from './attacks.js';
 import { Slime } from './slime.js';
 import { cast, sprite } from './cast.js';
+import { drawBubble } from './bubble.js';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -47,8 +48,14 @@ function ring(ctx, x, y, radius, color, line, end = 1) {
 }
 
 export class Field {
-  constructor(canvas, labels) {
-    this.labels = labels;
+  constructor(canvas, { field, shouts, cliches }) {
+    this.labels = field;
+    this.shouts = shouts;
+    this.cliches = cliches;
+    this.spoken = new Set();
+    this.clicheIndex = Math.floor(Math.random() * cliches.length);
+    this.nextShout = 1;
+    this.side = 1;
     this.canvas = canvas;
     this.resize();
     this.clearEffects();
@@ -68,6 +75,7 @@ export class Field {
   clearEffects() {
     this.slime = new Slime();
     this.effects = [];
+    this.bubble = null;
   }
 
   position(lane) {
@@ -86,9 +94,36 @@ export class Field {
     this.effects.push({ ...event, at: time });
   }
 
+  shout(target, beat, entering) {
+    // Both sides of the stage are occupied during chords.
+    if (target?.lane !== null) {
+      this.bubble = null;
+      return;
+    }
+    if (beat >= this.nextShout && !entering) {
+      const id = cast[target.monster].id;
+      const phrase = this.spoken.has(id)
+        ? this.cliches[this.clicheIndex++ % this.cliches.length]
+        : this.shouts[id];
+      this.spoken.add(id);
+      this.bubble = { target, lines: phrase.split('\n'), at: beat };
+      this.side *= -1;
+      this.nextShout = Math.floor(beat) + 12.5 + 2 * Math.floor(Math.random() * 4);
+    }
+    if (!this.bubble) return;
+    const age = beat - this.bubble.at;
+    if (age >= 3.5) {
+      this.bubble = null;
+      return;
+    }
+    // After a quick hit, leave the punchline readable without pointing at the next monster.
+    drawBubble(this, this.bubble.lines, this.side, target === this.bubble.target, age, reduced.matches);
+  }
+
   // A separate strip keeps the monster and its hit reaction above both lanes.
-  arena(round, holds, time, pulse) {
+  arena(round, holds, time, beat) {
     const { ctx, width, stage, size, x, target, slime } = this;
+    const pulse = (1 - (beat - Math.floor(beat))) ** 3;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, width, stage);
@@ -150,6 +185,7 @@ export class Field {
       const pos = this.position(round.targetFor(note.lane).lane);
       attack(ctx, note, x[note.lane], target, pos.x, pos.y, size, Math.max(0, time - note.time), reduced.matches);
     }
+    this.shout(round.targets[0], beat, hits.length > 0);
   }
 
   lane(lane, phase, secondsPerBeat, down) {
@@ -246,7 +282,7 @@ export class Field {
     for (const note of holds) {
       this.tail(note, x[note.lane], target, target - (note.end - time) * speed);
     }
-    this.arena(round, holds, time, (1 - phase) ** 3);
+    this.arena(round, holds, time, beat);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, this.stage, width, height - this.stage);

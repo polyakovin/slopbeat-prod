@@ -261,7 +261,7 @@ async function launch(newRound) {
     if (newRound) {
       offset = 0;
       unlocked = 0;
-      field = new Field($('#field'), t.field);
+      field = new Field($('#field'), t);
       const beats = (audio.duration - timing.offset) / timing.secondsPerBeat;
       const chart = makeChart(saved.difficulty, beats, cast.length);
       round = new Round(chart, timing, saved.difficulty, judgement);
