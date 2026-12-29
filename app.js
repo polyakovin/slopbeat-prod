@@ -1,0 +1,365 @@
+import { makeChart, Round } from './rhythm.js';
+import { cast, loadCast, sprite } from './cast.js';
+import { AudioPlayer } from './audio.js';
+import { Slime } from './slime.js';
+import { Field, scaleCanvas } from './field.js';
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const format = n => n.toLocaleString('ru-RU');
+const levels = {
+  easy: ['Лёгкая', 'Редкие удары. Можно играть одним пальцем.'],
+  normal: ['Обычная', 'Чаще меняй руки и лови удары между долями.'],
+  hard: ['Сложная', 'Бей двумя пальцами сразу и совмещай удары с удержаниями.'],
+};
+const secondsPerBeat = .5;
+const beats = 96;
+const duration = secondsPerBeat * beats;
+const storeKey = 'slopbeat-v1';
+const saved = { difficulty: 'normal', muted: false, records: {}, kills: {} };
+try {
+  const data = JSON.parse(localStorage.getItem(storeKey));
+  if (data && Object.hasOwn(levels, data.difficulty)) Object.assign(saved, data);
+} catch { /* Play without persistence in restricted browser contexts. */ }
+function save() {
+  try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch { /* Session only. */ }
+}
+
+const menu = $('#menu');
+const game = $('#game');
+const pads = $$('.pad');
+const dialog = $('#popup');
+const notice = $('#notice');
+const audio = new AudioPlayer(saved.muted);
+const images = loadCast().then(() => true, () => false);
+const inputs = [null, null];
+let state = 'menu';
+let round, field, offset, frame, unlocked, noticeTimeout;
+let currentTime = 0;
+
+function updateMenu() {
+  $('#levelBtn').dataset.level = saved.difficulty;
+  $('#difficulty').textContent = levels[saved.difficulty][0];
+  $('#record').textContent = format(saved.records[saved.difficulty] || 0);
+  $('#galleryBtn').hidden = !cast.some(m => saved.kills[m.id] > 0);
+  for (const button of $$('.sound')) {
+    button.setAttribute('aria-label', saved.muted ? 'Включить звук' : 'Выключить звук');
+    button.querySelector('use').setAttribute('href', saved.muted ? '#muted' : '#speaker');
+  }
+}
+updateMenu();
+for (const button of $$('.sound')) {
+  button.onclick = () => {
+    saved.muted = !saved.muted;
+    audio.setMuted(saved.muted);
+    save();
+    updateMenu();
+  };
+}
+
+function show(title, html, className = '') {
+  $('#dialogTitle').textContent = title;
+  $('#contents').innerHTML = html;
+  dialog.className = className;
+  $('#closeBtn').hidden = state !== 'menu';
+  dialog.showModal();
+  $('.panel').scrollTop = 0;
+}
+function closePanel() {
+  if (state === 'menu') dialog.close();
+  else if (state === 'paused') resume();
+  else if (state === 'finished') home();
+}
+$('#closeBtn').onclick = closePanel;
+dialog.oncancel = event => {
+  event.preventDefault();
+  closePanel();
+};
+dialog.onclick = event => {
+  if (event.target === dialog && state === 'menu') closePanel();
+};
+
+$('#levelBtn').onclick = () => {
+  const choices = Object.entries(levels).map(([id, [name, help]]) =>
+    `<button class="choice" data-level="${id}" aria-pressed="${id === saved.difficulty}">
+      <i class="bars"><i></i><i></i><i></i></i>${name}
+      <strong>${icon('cup')}${format(saved.records[id] || 0)}</strong>
+      <small>${help}</small>
+    </button>`).join('');
+  show('Сложность', '<div class="choices">' + choices + '</div>');
+  for (const button of $$('.choice')) {
+    button.onclick = () => {
+      saved.difficulty = button.dataset.level;
+      save();
+      updateMenu();
+      dialog.close();
+    };
+  }
+};
+
+$('#helpBtn').onclick = () => {
+  show('Как играть', `
+    <p class="description">Бей нейрослоп в такт музыке. Каждая половина экрана отвечает за свою дорожку.</p>
+    <div class="how"><span><img src="./assets/art/octo.webp" alt=""></span>
+      <div><b>Удар</b><p class="description">Нажми, когда чудище окажется в круге.</p></div>
+    </div>
+    <div class="how"><span><img src="./assets/art/fish.webp" alt=""></span>
+      <div><b>Удержание</b><p class="description">Видишь длинный хвост? Зажми и держи, пока чудище не лопнет.</p></div>
+    </div>
+    <p class="desktop description">На клавиатуре жми F и J. Пробел ставит игру на паузу.</p>
+    <button class="primary start">${icon('play')}Играть</button>`);
+  $('.start').onclick = start;
+};
+
+async function openGallery() {
+  const found = cast.filter(m => saved.kills[m.id] > 0);
+  if (!found.length) return;
+  const ready = audio.ready().catch(() => {});
+  if (!await images) return problem();
+  await ready;
+  if (state !== 'menu' || dialog.open) return;
+  const cards = found.map(m => `<button aria-label="${m.name}"><img src="${m.face.src}" alt=""></button>`).join('');
+  show('Слопедия', `
+    <button class="portrait" aria-label="Ударить чудище"><canvas></canvas></button>
+    <div class="bio"><b></b><p></p><small></small></div>
+    <div class="specimens">${cards}</div>
+    <p class="hint">Жми на портрет, чтобы ударить</p>`, 'gallery');
+
+  const canvas = $('.portrait canvas');
+  const cardsUI = $$('.specimens button');
+  let monster, slime, impact, animation;
+  let surface = scaleCanvas(canvas);
+  const draw = () => {
+    const { width, height, ctx } = surface;
+    ctx.clearRect(0, 0, width, height);
+    const time = performance.now() / 1000;
+    const age = time - impact;
+    const size = height * .81;
+    slime.draw(ctx, time, false);
+    sprite(ctx, age < .38 ? monster.hurt : monster.face, width / 2, height / 2, size);
+    slime.draw(ctx, time, true);
+    if (age < .65 && dialog.open) animation = requestAnimationFrame(draw);
+  };
+  function select(index) {
+    monster = found[index];
+    slime = new Slime();
+    impact = -1;
+    cancelAnimationFrame(animation);
+    cardsUI.forEach((btn, i) => btn.setAttribute('aria-pressed', i === index));
+    $('.bio b').textContent = monster.name;
+    $('.bio p').textContent = monster.bio;
+    $('.bio small').textContent = 'Разбито ' + format(saved.kills[monster.id]);
+    draw();
+  }
+  cardsUI.forEach((btn, i) => btn.onclick = () => select(i));
+  select(0);
+  $('.portrait').onclick = () => {
+    cancelAnimationFrame(animation);
+    impact = performance.now() / 1000;
+    slime.burst(canvas.clientWidth / 2, canvas.clientHeight / 2, canvas.clientHeight * .77, monster.colors, impact, true);
+    audio.hit(0, true);
+    draw();
+  };
+  const resize = new ResizeObserver(() => {
+    cancelAnimationFrame(animation);
+    surface = scaleCanvas(canvas);
+    if (dialog.open) draw();
+  });
+  resize.observe(canvas);
+  dialog.addEventListener('close', () => {
+    resize.disconnect();
+    cancelAnimationFrame(animation);
+  }, { once: true });
+}
+$('#galleryBtn').onclick = openGallery;
+
+function updateHud() {
+  $('#score').textContent = format(round.score);
+  $('#combo').textContent = '×' + round.combo;
+}
+
+function judgement(event) {
+  field.judge(event, currentTime);
+  if (event.type === 'hit' || event.type === 'hold') {
+    const big = event.note.length && event.type === 'hit';
+    audio.hit(event.lane, big);
+    if (event.type === 'hit') {
+      const id = cast[event.note.monster].id;
+      if (!saved.kills[id]) unlocked++;
+      saved.kills[id] = (saved.kills[id] || 0) + 1;
+      save();
+    }
+  }
+  updateHud();
+}
+
+function tick() {
+  if (state !== 'playing') return;
+  currentTime = audio.time();
+  round.update(currentTime);
+  field.draw(round, currentTime, inputs.map(id => id !== null));
+  $('#progress').style.transform = 'scaleX(' + Math.min(1, Math.max(0, currentTime / duration)) + ')';
+  if (currentTime >= duration) finish();
+  else frame = requestAnimationFrame(tick);
+}
+
+function problem() {
+  home();
+  notice.textContent = 'Не удалось загрузить игру. Обнови страницу.';
+  notice.hidden = false;
+}
+
+async function launch(newRound) {
+  if (state === 'loading' || state === 'playing') return;
+  state = 'loading';
+  dialog.close();
+  noticeTimeout = setTimeout(() => {
+    notice.textContent = 'Загрузка…';
+    notice.hidden = false;
+  }, 300);
+  try {
+    const [loaded] = await Promise.all([images, audio.ready()]);
+    if (!loaded) throw Error('Image load failed');
+    menu.hidden = true;
+    game.hidden = false;
+    if (newRound) {
+      offset = 0;
+      unlocked = 0;
+      field = new Field($('#field'));
+      round = new Round(makeChart(saved.difficulty, beats, cast.length), secondsPerBeat, saved.difficulty, judgement);
+    }
+    field.resize();
+    field.clearEffects();
+    updateHud();
+    audio.start(offset);
+    state = 'playing';
+    tick();
+    if (document.hidden) pause();
+  } catch (error) {
+    console.error(error);
+    problem();
+  } finally {
+    clearTimeout(noticeTimeout);
+    if (state !== 'menu') notice.hidden = true;
+  }
+}
+const start = () => launch(true);
+const resume = () => launch(false);
+$('#playBtn').onclick = start;
+
+function stop() {
+  audio.stop();
+  cancelAnimationFrame(frame);
+  inputs.fill(null);
+  pads.forEach(pad => pad.classList.remove('down'));
+}
+function home() {
+  stop();
+  state = 'menu';
+  dialog.close();
+  game.hidden = true;
+  menu.hidden = false;
+  updateMenu();
+}
+
+function pause() {
+  if (state !== 'playing') return;
+  currentTime = audio.time();
+  round.update(currentTime);
+  // Give the player another run-up to any outstanding note, including a held one.
+  offset = Math.max(0, Math.min(currentTime, round.suspend()) - 1.5);
+  stop();
+  state = 'paused';
+  show('Пауза', `
+    <button id="resumeBtn" class="primary">${icon('play')}Продолжить</button>
+    <div class="row">
+      <button class="minor" id="homeBtn">${icon('home')}Меню</button>
+      <button class="minor" id="againBtn">${icon('retry')}Заново</button>
+    </div>`);
+  $('#resumeBtn').onclick = resume;
+  $('#againBtn').onclick = start;
+  $('#homeBtn').onclick = home;
+}
+$('#pauseBtn').onclick = pause;
+window.addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
+window.addEventListener('resize', () => {
+  if (state === 'playing') field.resize();
+});
+
+function finish() {
+  stop();
+  state = 'finished';
+  const record = round.score > (saved.records[saved.difficulty] || 0);
+  if (record) {
+    saved.records[saved.difficulty] = round.score;
+    save();
+  }
+  const stat = (title, value) => `<div><b>${value}</b>${title}</div>`;
+  show(record ? 'Новый рекорд!' : 'Итоги раунда', `
+    <div class="results">
+      <strong class="total">${format(round.score)}</strong>
+      <span>${unlocked ? 'Слопедия +' + unlocked : 'Очки'}</span>
+      <div class="stats">
+        ${stat('Разбито', round.hits + '/' + round.notes.length)}
+        ${stat('Точность', round.accuracy + '%')}
+        ${stat('Комбо', '×' + round.bestCombo)}
+      </div>
+    </div>
+    <button class="primary" id="againBtn">${icon('retry')}Ещё раз</button>
+    <div class="row"><button class="minor" id="homeBtn">${icon('home')}Меню</button>
+      ${cast.some(m => saved.kills[m.id]) ? '<button class="minor" id="collection">' + icon('book') + 'Слопедия</button>' : ''}
+    </div>`);
+  $('#againBtn').onclick = start;
+  $('#homeBtn').onclick = home;
+  if ($('#collection')) $('#collection').onclick = () => { home(); openGallery(); };
+}
+
+function press(lane, id) {
+  if (state !== 'playing' || inputs[lane] !== null) return;
+  inputs[lane] = id;
+  pads[lane].classList.add('down');
+  currentTime = audio.time();
+  if (currentTime >= round.notes[0].time - round.level.window) round.press(lane, currentTime);
+}
+function release(id) {
+  const lane = inputs.indexOf(id);
+  if (lane === -1 || state !== 'playing') return;
+  inputs[lane] = null;
+  pads[lane].classList.remove('down');
+  currentTime = audio.time();
+  round.release(lane, currentTime);
+}
+
+game.addEventListener('contextmenu', event => event.preventDefault());
+game.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || event.target.closest('.hud') || state !== 'playing') return;
+  event.preventDefault();
+  game.setPointerCapture(event.pointerId);
+  press(event.clientX < innerWidth / 2 ? 0 : 1, event.pointerId);
+});
+for (const type of ['pointerup', 'lostpointercapture']) {
+  game.addEventListener(type, event => release(event.pointerId));
+}
+game.addEventListener('pointercancel', event => {
+  if (inputs.includes(event.pointerId)) pause();
+});
+const keys = { KeyF: 0, KeyJ: 1, ArrowLeft: 0, ArrowRight: 1 };
+window.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+  const key = event.code;
+  if (state === 'playing' && Object.hasOwn(keys, key)) {
+    event.preventDefault();
+    press(keys[key], key);
+  } else if (state === 'playing' && (key === 'Space' || key === 'Escape')) {
+    event.preventDefault();
+    pause();
+  } else if (key === 'Space' && state === 'paused') {
+    event.preventDefault();
+    resume();
+  }
+});
+window.addEventListener('keyup', event => release(event.code));
