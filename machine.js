@@ -1,9 +1,10 @@
-import { asset } from './assets.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { catalog, inventory } from './rewards.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { songs } from './songs.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { asset } from './assets.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { catalog, inventory } from './rewards.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { songs } from './songs.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const categories = Object.keys(catalog);
+const reelSymbols = Object.values(inventory({ kills: {} }).locked).flat();
 
 export function disc(id) {
   return `<span class="disc ${id}" aria-hidden="true">${icon('pair')}</span>`;
@@ -19,10 +20,8 @@ function rotate(reel, index, prize) {
   // A whole window per symbol keeps the stopping position exact on resize.
   const count = 9 + 3 * index;
   const strip = reel.firstElementChild;
-  const stops = Array.from({ length: count - 1 }, (_, i) => {
-    const ids = catalog[categories[(i + index) % categories.length]];
-    return symbol(ids[Math.floor(Math.random() * ids.length)]);
-  });
+  const stops = Array.from({ length: count - 1 }, () =>
+    symbol(reelSymbols[Math.floor(Math.random() * reelSymbols.length)]));
   strip.innerHTML = [prize, ...stops, strip.innerHTML].join('');
   return strip.animate([
     { transform: `translateY(-${count * 100}%)` },
@@ -32,7 +31,7 @@ function rotate(reel, index, prize) {
 }
 
 export async function openMachine({ saved, prize, t, format, audio, show }) {
-  const preview = ['avocado', 'rocket', 'neon-rush'];
+  const preview = ['avocado', 'rocket', 'skull'];
   show(t.machine, `
     <div class="cabinet" aria-hidden="true">
       <div class="reels">${preview.map(id => `<div class="reel"><div>${symbol(id)}</div></div>`).join('')}</div>

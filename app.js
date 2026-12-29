@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { makeChart, Round } from './rhythm.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { songs } from './songs.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { inventory, recordsFor, spin } from './rewards.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { openMachine, disc } from './machine.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { cast, loadCast, sprite } from './cast.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { loadWeapons } from './weapons.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { languages, selectLanguage } from './i18n.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { AudioPlayer } from './audio.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { Slime } from './slime.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
-import { Field, scaleCanvas } from './field.js?v=e6cbb6a2f2cfc8c3ac832affb3faf9ff9778e2f0';
+import { asset } from './assets.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { makeChart, Round } from './rhythm.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { songs } from './songs.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { inventory, recordsFor, spin } from './rewards.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { openMachine, disc } from './machine.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { cast, loadCast, sprite } from './cast.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { loadWeapons } from './weapons.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { languages, selectLanguage } from './i18n.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { AudioPlayer } from './audio.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { Slime } from './slime.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
+import { Field, scaleCanvas } from './field.js?v=795968bf26122be930afdd3b81cba0e2d778ee10';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -65,8 +65,10 @@ function updateMenu() {
   $('#difficulty').textContent = t.levels[saved.difficulty][0];
   $('#record').textContent = format(recordsFor(saved, song)[saved.difficulty] || 0);
   $('#galleryBtn').hidden = !cast.some(m => saved.kills[m.id] > 0);
-  $('#musicBtn').hidden = available.music.length < 2;
-  $('#musicBtn span').textContent = songs[song].name;
+  const canChoose = available.music.length > 1;
+  $('#musicBtn').hidden = !canChoose;
+  $('#songTitle').hidden = canChoose;
+  $(canChoose ? '#musicBtn span' : '#songTitle span').textContent = songs[song].name;
   $('#musicBtn').setAttribute('aria-label', t.music + ' · ' + songs[song].name);
   audio.selectMusic(songs[song].file);
   for (const button of $$('.sound')) {

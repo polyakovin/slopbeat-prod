@@ -1,4 +1,4 @@
-// Хитяо (Cover). The beat grid starts 36 ms into the recording.
+// Bounce Back. The beat grid starts 36 ms into the recording.
 // The first playable vocal syllable falls half a beat after the count-in.
 export const timing = { secondsPerBeat: 60 / 124, offset: .036 };
 
