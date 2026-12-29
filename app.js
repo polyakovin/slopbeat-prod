@@ -1,14 +1,14 @@
-import { asset } from './assets.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { makeChart, Round } from './rhythm.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { songs } from './songs.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { inventory, recordsFor, spin } from './rewards.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { openMachine, disc } from './machine.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { cast, loadCast, sprite } from './cast.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { loadWeapons } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { languages, selectLanguage } from './i18n.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { AudioPlayer } from './audio.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { Slime } from './slime.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { Field, scaleCanvas } from './field.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { asset } from './assets.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { makeChart, Round } from './rhythm.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { songs } from './songs.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { inventory, recordsFor, spin } from './rewards.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { openMachine, disc } from './machine.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { cast, loadCast, sprite } from './cast.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { loadWeapons } from './weapons.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { languages, selectLanguage } from './i18n.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { AudioPlayer } from './audio.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { Slime } from './slime.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { Field, scaleCanvas } from './field.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -339,7 +339,6 @@ async function launch(newRound) {
     menu.hidden = true;
     game.hidden = false;
     if (newRound) {
-      offset = 0;
       unlocked = 0;
       field = new Field($('#field'), t);
       const { available, song } = inventory(saved);
@@ -347,6 +346,7 @@ async function launch(newRound) {
       const beats = (audio.duration - timing.offset) / timing.secondsPerBeat;
       const chart = makeChart(saved.difficulty, beats, available, bars);
       round = new Round(chart, timing, saved.difficulty, judgement);
+      offset = round.startTime;
     }
     field.resize();
     field.clearEffects();
@@ -388,7 +388,8 @@ function pause() {
   round.update(currentTime);
   if (currentTime >= audio.duration) return finish();
   // Give the player another run-up to any outstanding note, including a held one.
-  offset = Math.max(0, Math.min(currentTime, round.suspend()) - 1.5);
+  offset = Math.min(currentTime, round.suspend()) - 1.5;
+  if (offset < 0) offset = round.startTime;
   stop();
   state = 'paused';
   show(t.paused, `

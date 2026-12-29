@@ -1,5 +1,5 @@
-import { asset } from './assets.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { weapons } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { asset } from './assets.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { weapons } from './weapons.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
@@ -119,9 +119,11 @@ export class AudioPlayer {
   start(offset) {
     this.stopSources();
     const ctx = this.context;
-    const when = ctx.currentTime + .08;
-    this.origin = when - offset + Math.min(.3, ctx.outputLatency || 0);
-    this.music = this.play('music', .64, offset, when);
+    // Negative time belongs to the count-in. Schedule the intact recording later.
+    const when = ctx.currentTime + .08 + Math.max(0, -offset);
+    const position = Math.max(0, offset);
+    this.origin = when - position + Math.min(.3, ctx.outputLatency || 0);
+    this.music = this.play('music', .64, position, when);
   }
 
   stop() {

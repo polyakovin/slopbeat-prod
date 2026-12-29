@@ -1,8 +1,9 @@
-import { bars } from './hityao.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { holdWeapons, tapWeapons } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { cast } from './cast.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { bars } from './hityao.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { holdWeapons, tapWeapons } from './weapons.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { cast } from './cast.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
 
 export const monsterLives = 3;
+export const countInBeats = 3;
 
 const levels = {
   easy:   { column: 0, early: .260, late: .220, perfect: .095, release: .165 },
@@ -19,9 +20,7 @@ export function makeChart(difficulty, beats = Infinity, available, patterns = ba
   const holds = holdWeapons.filter(id => !available || available.arsenal.includes(id));
   const chart = [];
   let tapIndex = 0, holdIndex = 0;
-  // The first four beats are reserved for the count-in.
-  for (const [index, row] of patterns.entries()) {
-    const bar = index + 1;
+  for (const [bar, row] of patterns.entries()) {
     const pattern = row[column];
     // A bar can use eighths or sixteenths for syncopated syllables.
     const slotBeats = 4 / pattern.length;
@@ -78,6 +77,7 @@ export class Round {
       end: offset + (note.beat + note.length) * secondsPerBeat,
       state: 'waiting',
     }));
+    this.startTime = -countInBeats * secondsPerBeat;
     this.#prepareTargets();
   }
 

@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { continuous, projectile } from './attacks.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { travel } from './flight.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { monsterLives } from './rhythm.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { Slime } from './slime.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { cast, sprite } from './cast.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=56960f07e3a3fa583bca846a310e13fd0c599012';
+import { weaponArt } from './weapons.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { continuous, projectile } from './attacks.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { travel } from './flight.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { countInBeats, monsterLives } from './rhythm.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { Slime } from './slime.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { cast, sprite } from './cast.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=f04d38b5c84dac754a045ecf8aa2dd9f32ed03d3';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -551,12 +551,14 @@ export class Field {
     for (const { note } of holds) {
       text(ctx, labels.hold, x[note.lane], target + size * .85, size * .22, yellow, -.06, laneTextWidth);
     }
-    const remaining = round.notes[0].beat - beat;
-    if (remaining > .2) {
-      const count = Math.min(3, Math.ceil(remaining) - 1);
-      if (count) text(ctx, count, width / 2, height * .443, size * .49, yellow, -.08, width * .9);
-      text(ctx, count ? labels.hint : labels.go, width / 2, target + size * .84,
-        size * (count ? .22 : .29), count ? 'white' : yellow, -.05, width * .9);
+    if (time < 0) {
+      const remaining = -time / round.secondsPerBeat;
+      const count = Math.min(countInBeats, Math.ceil(remaining));
+      const pop = reduced.matches ? 0 : clamp(1 + remaining - count) ** 4;
+      text(ctx, count, width / 2, height * .44, size * (.82 + .16 * pop), yellow, -.08, width * .5);
+      text(ctx, labels.hint, width / 2, target + size * .84, size * .22, 'white', -.05, width * .9);
+    } else if (time < round.secondsPerBeat && round.notes[0].state === 'waiting') {
+      text(ctx, labels.go, width / 2, target + size * .84, size * .29, yellow, -.05, width * .9);
     }
   }
 }
