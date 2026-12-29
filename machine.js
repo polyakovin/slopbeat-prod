@@ -1,6 +1,6 @@
-import { asset } from './assets.js?v=d363260cd49b735824e0d6f3c6868e4af4c00918';
-import { catalog, inventory } from './rewards.js?v=d363260cd49b735824e0d6f3c6868e4af4c00918';
-import { songs } from './songs.js?v=d363260cd49b735824e0d6f3c6868e4af4c00918';
+import { asset } from './assets.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
+import { catalog, inventory } from './rewards.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
+import { songs } from './songs.js?v=0bb6c182ab795fd8ab448bec4ea9c252952c0770';
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const categories = Object.keys(catalog);
