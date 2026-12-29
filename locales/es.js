@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Toca el retrato para darle un golpe.',
   defeated: n => `Victorias ×${n}`,
   shouts: {
-    banana: '¡100% GATO!\n¡0% IA!',
-    octo: '¡NO ERA PAN!\nPARTE 8',
-    fish: '¡EL RAMEN\nSE COMIÓ\nAL CHEF!',
-    hand: '¡5 DEDOS!\n¡LOS CONTÉ!',
-    tears: '¡MI CUMPLE\nY 0 LIKES!',
-    shrimp: '¡1 AMÉN =\n7 MILAGROS!',
-    avocado: '¡BÍCEPS\nEN 3 DÍAS\nSIN GYM!',
-    bride: '¡ME DEJÓ\nPOR UNA\nPERA!',
-    cash: '¡VENDO\nCURSOS\nDE CURSOS!',
-    orange: '¡ME COMÍ\nA MI GEMELO!',
-    glass: '¡ASMR EN 8K!\n¡CRAC!',
-    sneaker: '¡MI FUGA\nDEL ZOO\nEN VIVO!',
-    matcha: '¡EL DROP\nCUESTA\nEXTRA!',
-    pigeon: '¡VUELO\nGRATIS!\n¡ALAS EXTRA!',
-    skull: '¡EL 99%\nTIENE\nHUESOS!',
+    banana: [
+      '¡100% GATO!\n¡0% IA!', 'GROK, ¿ESO\nMAÚLLA?',
+      'LE DIJE PSPS\nA UNA FRUTA', 'MI GATO\nTAMBIÉN\nMADURA ASÍ',
+    ],
+    octo: [
+      '¡NO ERA PAN!\nPARTE 8', '¿Y EL LINK\nDE LA\nTOSTADORA?',
+      '¿EL PULPO\nSE VENDE\nAPARTE?', 'GPT, PAN.\nSIN PATAS.\nOTRA VEZ.',
+    ],
+    fish: [
+      '¡EL RAMEN\nSE COMIÓ\nAL CHEF!', '¿RECETA\nSIN EL GRITO\nDEL PEZ?',
+      'YO CENANDO\nY ME SALE\nESTO', 'GROK, ¿SE\nCOME O ME\nCOME?',
+    ],
+    hand: [
+      '¡5 DEDOS!\n¡LOS CONTÉ!', '¿SOY EL\nÚNICO QUE\nVE SEIS?',
+      'CLAUDE,\nBORRA UNO.\n¡EL DEDO!', 'SE NOTA\nLA IA EN\nLAS MANOS',
+    ],
+    tears: [
+      '¡MI CUMPLE\nY 0 LIKES!', '¿QUIÉN MÁS\nLLORÓ EN\nEL 0:01?',
+      'UN LIKE\nY ADOPTO\nAL GATO', 'GPT, PON\nAMIGOS EN\nMI FOTO',
+    ],
+    shrimp: [
+      '¡1 AMÉN =\n7 MILAGROS!', 'AMÉN POR SI\nACASO',
+      'REENVIADO\nA 10 GRUPOS.\n¿Y AHORA?', 'GROK, ¿VALE\nAMÉN SIN\nTILDE?',
+    ],
+    avocado: [
+      '¡BÍCEPS\nEN 3 DÍAS\nSIN GYM!', '¿NATURAL\nO CON ABONO?',
+      'GPT, PONME\nABDOMINALES.\nSIN SUDAR.', 'RUTINA\nDEL HUESO\nPORFA',
+    ],
+    bride: [
+      '¡ME DEJÓ\nPOR UNA\nPERA!', '¿Y LA PERA\nQUÉ OPINA?',
+      'PARTE 2\nA LOS MIL\nLIKES', 'CLAUDE,\nBORRA A MI\nEX DEL ÁLBUM',
+    ],
+    cash: [
+      '¡VENDO\nCURSOS\nDE CURSOS!', 'CLAUDE,\nHAZME RICO.\nSIN ERRORES.',
+      'INFO PRECIO\nPOR PRIVADO', 'ME HICE RICO\nSALTÁNDOME\nEL CURSO',
+    ],
+    orange: [
+      '¡ME COMÍ\nA MI GEMELO!', '¿SE COMIÓ\nA SU PROPIO\nHERMANO?',
+      'GROK, ¿ES\nCANÍBAL?', 'EL BEBÉ\nSE PARECE\nAL CARTERO',
+    ],
+    glass: [
+      '¡ASMR EN 8K!\n¡CRAC!', 'HASTA MIS\nDIENTES LO\nSINTIERON',
+      '¿QUIÉN MÁS\nLO OYÓ\nSIN AUDIO?', 'GPT, MUTEA\nMIS DIENTES',
+    ],
+    sneaker: [
+      '¡MI FUGA\nDEL ZOO\nEN VIVO!', '¿Y LA OTRA\nZAPATILLA?',
+      'YO LLEGANDO\nTARDE AL\nTRABAJO', 'GPT, BORRA\nLA JAULA',
+    ],
+    matcha: [
+      '¡EL DROP\nCUESTA\nEXTRA!', '¿NOMBRE\nDEL TEMA?\nLLEVO 3 DÍAS',
+      'VINE POR\nLA MÚSICA.\nSALÍ CON SED', 'GPT, HAZLO\nVIRAL.\nSIN BAILAR.',
+    ],
+    pigeon: [
+      '¡VUELO\nGRATIS!\n¡ALAS EXTRA!', '¿EL EQUIPAJE\nSON MIGAS?',
+      'YO GRABÉ\nESTO DESDE\nLA VENTANA', 'GROK, ¿ES\nUN DRON\nCON PICO?',
+    ],
+    skull: [
+      '¡EL 99%\nTIENE\nHUESOS!', '¿ALGUIEN\nMÁS RESPIRA\nEN MANUAL?',
+      'GPT, DIME\nQUE NO ES\nNADA', 'FUENTE:\nMIS HUESOS',
+    ],
   },
-  cliches: [
-    '¡EXCELENTE\nPREGUNTA!',
-    '¡SOLO EL 1%\nLO VE!',
-    '¡PARTE 2\nA LOS MIL\nLIKES!',
-    '¡COMO IA,\nNO SIENTO\nDOLOR!',
-    '¡TIENES\nTODA LA\nRAZÓN!',
-    '¡NI LA\nCIENCIA LO\nEXPLICA!',
-  ],
   monsters: {
     banana: ['Bananamiau', '«¿Eres un gato o una banana?» «Sí».'],
     octo: ['Pulpotostador', 'Metes dos rebanadas de pan. Salen ocho tentáculos y una receta de churros.'],

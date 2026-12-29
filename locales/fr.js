@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Tape sur le portrait pour donner une claque au monstre.',
   defeated: n => `Mis K.-O. ${n} fois`,
   shouts: {
-    banana: '100 % CHAT !\n0 % IA !',
-    octo: 'DU PAIN\nÀ 8 BRAS ?!',
-    fish: 'LE RAMEN\nA MANGÉ\nLE CHEF !',
-    hand: '5 DOIGTS !\nJ’AI\nVÉRIFIÉ !',
-    tears: 'MON ANNIV\nET 0 LIKE !',
-    shrimp: '1 AMEN =\n7 MIRACLES !',
-    avocado: 'DES ABDOS\nEN 3 MIN !',
-    bride: 'IL A ÉPOUSÉ\nUNE POIRE !',
-    cash: 'MES COURS\nME RENDENT\nRICHE !',
-    orange: 'J’AI MANGÉ\nMON JUMEAU !',
-    glass: 'ASMR EN 8K !\nCRAC !',
-    sneaker: 'ÉVASION\nDU ZOO\nEN DIRECT !',
-    matcha: 'SUPPLÉMENT\nDE 3 €\nPAR DROP !',
-    pigeon: 'VOL OFFERT !\nAILES\nEN SUS !',
-    skull: '99 %\nDES GENS\nONT DES OS !',
+    banana: [
+      '100 % CHAT !\n0 % IA !', 'GROK, ÇA\nMIAULE ?',
+      'J’AI FAIT\nPSPSPS À\nUNE BANANE', 'C’EST UN\nCHAT GPT ?',
+    ],
+    octo: [
+      'DU PAIN\nÀ 8 BRAS ?!', 'LA RÉF DU\nGRILLE-PAIN\nSVP ?',
+      'LE POULPE\nEST FOURNI ?', 'GPT, DU PAIN\nSANS BRAS.\nMERCI.',
+    ],
+    fish: [
+      'LE RAMEN\nA MANGÉ\nLE CHEF !', 'LA RECETTE\nSANS LE CRI\nDU POISSON ?',
+      'MOI QUI\nMANGEAIS\nTRANQUILLE…', 'GROK, QUI\nMANGE QUI ?',
+    ],
+    hand: [
+      '5 DOIGTS !\nJ’AI\nVÉRIFIÉ !', 'Y A QUE MOI\nQUI EN VOIS\nSIX ?',
+      'CLAUDE,\nENLÈVE UN\nDOIGT. UN.', 'L’IA ET\nLES MAINS\nPTDR',
+    ],
+    tears: [
+      'MON ANNIV\nET 0 LIKE !', 'QUI A PLEURÉ\nDÈS 0:01 ?',
+      'UN LIKE\nET JE PRENDS\nLE CHAT', 'GPT, SOIS\nMON POTE\nPOUR 1 H',
+    ],
+    shrimp: [
+      '1 AMEN =\n7 MIRACLES !', 'AMEN DANS\nLE DOUTE',
+      'PARTAGÉ\nÀ 10 AMIS.\nET APRÈS ?', 'GROK, AMEN\nEN CAPS,\nÇA COMPTE ?',
+    ],
+    avocado: [
+      'DES ABDOS\nEN 3 MIN !', 'NATUREL\nOU ENGRAIS ?',
+      'GPT, DES\nABDOS.\nSANS SPORT.', 'SA ROUTINE\nPOUR AVOIR\nCE NOYAU ?',
+    ],
+    bride: [
+      'IL A ÉPOUSÉ\nUNE POIRE !', 'ET LA POIRE\nELLE EN DIT\nQUOI ?',
+      '1 000 LIKES\nPOUR\nLA SUITE !', 'CLAUDE,\nEFFACE MON\nEX. PARTOUT.',
+    ],
+    cash: [
+      'MES COURS\nME RENDENT\nRICHE !', 'CLAUDE,\nENRICHIS-MOI\nSANS BUG.',
+      'TARIF EN MP\nSVP', 'J’AI REVENDU\nSA FORMATION\nMDR',
+    ],
+    orange: [
+      'J’AI MANGÉ\nMON JUMEAU !', 'IL A MANGÉ\nSON FRÈRE ?!',
+      'GROK, C’EST\nLÉGAL ÇA ?', 'IL A LES\nYEUX DU\nFACTEUR',
+    ],
+    glass: [
+      'ASMR EN 8K !\nCRAC !', 'J’AI MAL\nAUX DENTS\nPOUR LUI',
+      'QUI A MIS\nLE SON\nÀ FOND ?', 'GPT, COUPE\nLE SON DE\nMES DENTS',
+    ],
+    sneaker: [
+      'ÉVASION\nDU ZOO\nEN DIRECT !', 'ET L’AUTRE\nBASKET ?',
+      'MOI QUAND\nLE BUS\nARRIVE', 'GPT, EFFACE\nLA CAGE',
+    ],
+    matcha: [
+      'SUPPLÉMENT\nDE 3 €\nPAR DROP !', 'LA MUSIQUE\nSVP SHAZAM\nA ABANDONNÉ',
+      'JE SUIS\nVENU POUR\nLE DROP', 'GPT, RENDS\nÇA VIRAL.\nSANS DANSER.',
+    ],
+    pigeon: [
+      'VOL OFFERT !\nAILES\nEN SUS !', 'LES MIETTES\nSONT\nINCLUSES ?',
+      'FILMÉ DE\nMA FENÊTRE\nMDR', 'GROK, C’EST\nUN DRONE\nÀ BEC ?',
+    ],
+    skull: [
+      '99 %\nDES GENS\nONT DES OS !', 'QUI RESPIRE\nEN MANUEL\nLÀ ?',
+      'GPT, DIS-MOI\nQUE C’EST\nRIEN', 'SOURCE ?\nMON PETIT\nDOIGT',
+    ],
   },
-  cliches: [
-    'EXCELLENTE\nQUESTION !',
-    '99 % PASSENT\nÀ CÔTÉ !',
-    '1 000 LIKES\nPOUR\nLA SUITE !',
-    'UNE IA\nNE SOUFFRE\nPAS !',
-    'TU AS\nTELLEMENT\nRAISON !',
-    'LA SCIENCE\nSÈCHE !',
-  ],
   monsters: {
     banana: ['Chabanane', '« T’es un chat ou une banane ? » « Oui. »'],
     octo: ['Grille-poulpe', 'On met deux tranches de pain. Il en sort huit tentacules et une recette de crêpes.'],

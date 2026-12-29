@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Toque no retrato pra dar um tapa no monstro.',
   defeated: n => `Vitórias ×${n}`,
   shouts: {
-    banana: '100% GATO!\n0% IA!',
-    octo: 'NÃO ERA PÃO!\nPARTE 8',
-    fish: 'O LÁMEN\nCOMEU\nO CHEF!',
-    hand: '5 DEDOS!\nEU CONTEI!',
-    tears: 'MEU NÍVER\nE 0 LIKES!',
-    shrimp: '1 AMÉM =\n7 MILAGRES!',
-    avocado: 'SHAPE\nEM 3 DIAS\nSEM TREINO!',
-    bride: 'ME TROCOU\nPOR UMA\nPERA!',
-    cash: 'DO ZERO\nAO PIX\nEM 3 DIAS!',
-    orange: 'EU COMI\nMEU GÊMEO!',
-    glass: 'ASMR EM 8K!\nCREC!',
-    sneaker: 'FUGI DO ZOO\nAO VIVO!',
-    matcha: 'DROP SÓ PRA\nASSINANTES!',
-    pigeon: 'VOO GRÁTIS!\nASAS\nÀ PARTE!',
-    skull: '99%\nDAS PESSOAS\nTÊM OSSOS!',
+    banana: [
+      '100% GATO!\n0% IA!', 'GROK, ISSO\nMIA?',
+      'DEI PSPSPS\nPRA BANANA\nKKKKK', 'GATO GPT\nÉ VOCÊ?',
+    ],
+    octo: [
+      'NÃO ERA PÃO!\nPARTE 8', 'CADÊ O LINK\nDESSA\nTORRADEIRA?',
+      'JÁ VEM\nCOM O POLVO?', 'GPT, TORRA\nO PÃO.\nSÓ O PÃO!',
+    ],
+    fish: [
+      'O LÁMEN\nCOMEU\nO CHEF!', 'RECEITA SEM\nO GRITO DO\nPEIXE PFV',
+      'LOGO AGORA\nQUE EU TÔ\nJANTANDO', 'GROK, QUEM\nCOME QUEM?',
+    ],
+    hand: [
+      '5 DEDOS!\nEU CONTEI!', 'SÓ EU CONTEI\nSEIS?',
+      'CLAUDE,\nTIRA UM\nDEDO. UM.', 'OLHA A MÃO\nÉ IA KKKKK',
+    ],
+    tears: [
+      'MEU NÍVER\nE 0 LIKES!', 'QUEM CHOROU\nNO 0:01?',
+      'UM LIKE\nE EU ADOTO\nO GATINHO', 'GPT, FINGE\nQUE FOI NO\nMEU NÍVER',
+    ],
+    shrimp: [
+      '1 AMÉM =\n7 MILAGRES!', 'AMÉM VAI\nQUE NÉ',
+      'MANDEI PRA\n10 GRUPOS.\nCADÊ O PIX?', 'GROK, AMÉM\nSEM ACENTO\nVALE?',
+    ],
+    avocado: [
+      'SHAPE\nEM 3 DIAS\nSEM TREINO!', 'NATURAL\nOU ADUBADO?',
+      'GPT, METE\nUM TANQUINHO\nNA CASCA', 'O CAROÇO\nPEGA QUANTO\nNO SUPINO?',
+    ],
+    bride: [
+      'ME TROCOU\nPOR UMA\nPERA!', 'E A VERSÃO\nDA PERA?',
+      'PARTE 2\nCOM MIL\nLIKES!', 'CLAUDE,\nTIRA MEU EX\nDA FOTO',
+    ],
+    cash: [
+      'DO ZERO\nAO PIX\nEM 3 DIAS!', 'CLAUDE,\nME FAZ RICO.\nSEM ERROS.',
+      'VALOR NO\nPRIVADO PFV', 'FATUREI\n7 DÍGITOS.\nEM CENTAVOS.',
+    ],
+    orange: [
+      'EU COMI\nMEU GÊMEO!', 'MANO ERA\nO IRMÃO\nDELE?',
+      'GROK, PODE\nISSO AÍ?', 'A CARA DO\nCARTEIRO\nKKKKK',
+    ],
+    glass: [
+      'ASMR EM 8K!\nCREC!', 'MEU DENTE\nDOEU DAQUI',
+      'MAIS ALGUÉM\nOUVIU\nNO MUDO?', 'GPT, MUTA\nMEUS DENTES',
+    ],
+    sneaker: [
+      'FUGI DO ZOO\nAO VIVO!', 'CADÊ O OUTRO\nTÊNIS?',
+      'EU QUANDO\nO ÔNIBUS\nTÁ SAINDO', 'GPT, APAGA\nA GRADE',
+    ],
+    matcha: [
+      'DROP SÓ PRA\nASSINANTES!', 'NOME DO SOM?\nO SHAZAM\nBUGOU',
+      'VIM PELO SOM\nSAÍ COM SEDE', 'GPT, ME FAZ\nVIRALIZAR\nSEM DANÇAR',
+    ],
+    pigeon: [
+      'VOO GRÁTIS!\nASAS\nÀ PARTE!', 'ACEITA\nMILHO\nNO PIX?',
+      'FILMEI AQUI\nDA LAJE', 'GROK, É\nUM DRONE\nDE BICO?',
+    ],
+    skull: [
+      '99%\nDAS PESSOAS\nTÊM OSSOS!', 'RESPIRAÇÃO\nNO MANUAL\nAGORA',
+      'GPT, FALA\nQUE NÃO É\nNADA', 'FONTE:\nVOZES DA\nMINHA CABEÇA',
+    ],
   },
-  cliches: [
-    'EXCELENTE\nPERGUNTA!',
-    'SÓ 1%\nCONSEGUE\nVER!',
-    'PARTE 2\nCOM MIL\nLIKES!',
-    'SOU UMA IA,\nNÃO SINTO\nDOR!',
-    'VOCÊ TEM\nTODA A\nRAZÃO!',
-    'NEM A\nCIÊNCIA\nEXPLICA!',
-  ],
   monsters: {
     banana: ['Bananamiau', '“Você é um gato ou uma banana?” “Sou.”'],
     octo: ['Polvadeira', 'Você coloca duas fatias de pão. Saem oito tentáculos e uma receita de pão de queijo.'],

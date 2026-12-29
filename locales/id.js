@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Ketuk gambar monster untuk memukulnya.',
   defeated: n => `Dikalahkan ${n} kali`,
   shouts: {
-    banana: 'PISANG\nISI OYEN?!',
-    octo: 'ROTI JADI\nGURITA?!',
-    fish: 'MI VIRAL\nBIKIN EMOSI!',
-    hand: 'FIX! JARIKU\nLIMA!',
-    tears: 'ULTAH KOK\nNOL LIKE?!',
-    shrimp: 'SATU AMIN,\nBANJIR\nREZEKI!',
-    avocado: 'KEKAR DALAM\nSEMALAM!',
-    bride: 'PELAKORNYA\nBUAH PIR?!',
-    cash: 'REBAHAN\nDAPAT\nMILIARAN!',
-    orange: 'RAHASIA IBU\nDI PART 2!',
-    glass: 'KRIUKNYA\nBIKIN NAGIH!',
-    sneaker: 'SEPATU VIRAL\nCUMA KANAN!',
-    matcha: 'REMIX NOL\nKALORI!',
-    pigeon: 'KE BALI\nMODAL\nJAGUNG!',
-    skull: 'GEGER!\nADA TULANG\nDI BADAN!',
+    banana: [
+      'PISANG\nISI OYEN?!', 'OYEN LAGI\nOYEN LAGI!',
+      'BELI OYEN\nDI PASAR\nBUAH MANA?', 'GPT, BALIKIN\nSI OYEN\nKE PISANG!',
+    ],
+    octo: [
+      'ROTI JADI\nGURITA?!', 'CUMA MAU\nROTI, BANG!',
+      'SIAPA YANG\nIKUT HITUNG\nKAKINYA?', 'GEMINI,\nROTI AJA.\nNO GURITA.',
+    ],
+    fish: [
+      'MI VIRAL\nBIKIN EMOSI!', 'FYP JAM 2\nPAGI. TEGA!',
+      'SPILL\nWARUNGNYA\nDONG, KAK!', 'GPT, HAPUS\nIKANNYA.\nMI TETAP.',
+    ],
+    hand: [
+      'FIX! JARIKU\nLIMA!', 'NGITUNG\nTIGA KALI\nGUE DOANG?',
+      'HAPUS JARI,\nBUKAN\nTANGANNYA!', 'JARI KE-6\nFITUR PRO?',
+    ],
+    tears: [
+      'ULTAH KOK\nNOL LIKE?!', 'GUE DOANG\nYANG NANGIS?',
+      'SATU LIKE\nTAMBAH\nSATU TAHUN!', 'AIR MATA\nKALI DUA.\nVERSI HD.',
+    ],
+    shrimp: [
+      'SATU AMIN,\nBANJIR\nREZEKI!', 'AMIN PALING\nSERIUS!',
+      'IZIN AMIN\nBUAT CICILAN\nMOTOR!', 'GPT, LUNASI\nUTANG GUE.\nTANPA DRAMA.',
+    ],
+    avocado: [
+      'KEKAR DALAM\nSEMALAM!', 'UDAH SAVE.\nOTOT KAPAN?',
+      'BESOK MULAI.\nSIAPA IKUT?', 'AI YANG GYM,\nGUE YANG\nKEKAR.',
+    ],
+    bride: [
+      'PELAKORNYA\nBUAH PIR?!', 'TUNGGU POV\nSI PIR DULU!',
+      'PART 2 BANG!\nNASI GUE\nKEBURU ADEM!', 'HAPUS PIR.\nCALON SUAMI\nJANGAN!',
+    ],
+    cash: [
+      'CLAUDE,\nBIKIN GUE\nKAYA. NO BUG', 'REBAHAN\nDAPAT\nMILIARAN!',
+      'CUAN DARI\nJUAL KELAS\nYA, BANG?', 'MAU INFO!\nUDAH DM KAK!',
+    ],
+    orange: [
+      'RAHASIA IBU\nDI PART 2!', 'BUNDANYA\nMANA NIH?',
+      'ITU JERUK\nDARI MANA,\nBUN?!', 'GPT, BIKIN\nBUNDA UTUH\nLAGI.',
+    ],
+    glass: [
+      'KRIUKNYA\nBIKIN NAGIH!', 'UDAH 10X\nPUTAR ULANG!',
+      'GIGI GUE\nIKUT NGILU!', 'GPT, NEXT\nPOTONG TAHU.\nPAKAI HD!',
+    ],
+    sneaker: [
+      'SEPATU VIRAL\nCUMA KANAN!', 'YANG KIRI\nKHUSUS PRO?',
+      'SPILL LINK\nSEPATUNYA!', 'GPT, GAMBAR\nYANG KIRI.\nSEPATUNYA!',
+    ],
+    matcha: [
+      'REMIX NOL\nKALORI!', 'JUDUL LAGU?\nBUKAN MENU!',
+      'BASNYA BISA\nPAKAI BOBA?', 'AI, REFF-NYA\nLEBIH MANIS\nDIKIT.',
+    ],
+    pigeon: [
+      'KE BALI\nMODAL\nJAGUNG!', 'LAH ITU\nJENDELA GUE!',
+      'DELAY DAPAT\nJAGUNG JUGA?', 'GPT, CARI\nTIKET MURAH.\nMERPATI OK.',
+    ],
+    skull: [
+      'GEGER!\nADA TULANG\nDI BADAN!', 'MANA TIM\nRANGKUM?',
+      'TANYA DULU\nTULANGNYA!', 'GPT,\nRINGKAS JADI\n3 KATA.',
+    ],
   },
-  cliches: [
-    'KAMU\nBENAR 100%!',
-    'PERTANYAAN\nLUAR BIASA!',
-    'INTINYA\nBEGINI…',
-    'MAAF, AKU\nSALAH LAGI!',
-    'LANJUT DI\nKOMENTAR!',
-    'ENDINGNYA\nBIKIN MEWEK!',
-  ],
   monsters: {
     banana: ['Pisang Meong', '“Kamu kucing apa pisang?” “Iya.”'],
     octo: ['Gurita Panggang', 'Masuk dua lembar roti. Keluar delapan tentakel plus resep martabak manis.'],

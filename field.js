@@ -2,7 +2,7 @@ import { weaponArt } from './weapons.js';
 import { attack } from './attacks.js';
 import { Slime } from './slime.js';
 import { cast, sprite } from './cast.js';
-import { drawBubble } from './bubble.js';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js';
 
 const colors = ['#23efff', '#ff489b'];
 const ink = '#080624';
@@ -50,14 +50,10 @@ function ring(ctx, x, y, radius, color, line, end = 1) {
 }
 
 export class Field {
-  constructor(canvas, { field, shouts, cliches }) {
+  constructor(canvas, { field, shouts }) {
     this.labels = field;
     this.shouts = shouts;
-    this.cliches = cliches;
-    this.spoken = new Set();
-    this.clicheIndex = Math.floor(Math.random() * cliches.length);
-    this.nextShout = 1;
-    this.side = 1;
+    this.nextShoutBeat = 0;
     this.canvas = canvas;
     this.resize();
     this.clearEffects();
@@ -102,10 +98,11 @@ export class Field {
     return { x, y: this.monsterY, maxWidth, size };
   }
 
-  monster(art, pos, scale, tilt) {
+  monster(art, pos, scale, tilt, mouth) {
     // On tall phones fit the shoulders inside the canvas, including the beat pulse.
     const width = Math.min(pos.maxWidth, pos.size * art.naturalWidth / art.naturalHeight);
     sprite(this.ctx, art, pos.x, pos.y, width * scale, tilt, pos.size * scale);
+    if (mouth) return mouthPosition(mouth, pos, width * scale, pos.size * scale, tilt);
   }
 
   judge(event, time) {
@@ -118,30 +115,23 @@ export class Field {
     this.effects.push({ ...event, at: time });
   }
 
-  shout(target, beat, entering) {
-    // Both sides of the stage are occupied during chords.
-    if (target?.lane !== null) {
-      this.bubble = null;
-      return;
-    }
-    if (beat >= this.nextShout && !entering) {
-      const id = cast[target.monster].id;
-      const phrase = this.spoken.has(id)
-        ? this.cliches[this.clicheIndex++ % this.cliches.length]
-        : this.shouts[id];
-      this.spoken.add(id);
-      this.bubble = { target, lines: phrase.split('\n'), at: beat };
-      this.side *= -1;
-      this.nextShout = Math.floor(beat) + 12.5 + 2 * Math.floor(Math.random() * 4);
+  shout(round, beat, entering, mouth) {
+    const target = round.targets[0];
+    if (target?.lane === null && beat >= this.nextShoutBeat && !entering && mouth) {
+      // Only start a line if there is enough music left to finish reading it.
+      if (beat + shoutBeats > round.notes.at(-1).beat) return;
+      const speaker = cast[target.monster];
+      const phrase = nextShout(this.shouts[speaker.id]);
+      this.bubble = { target, speaker, lines: phrase.split('\n'), at: beat };
+      this.nextShoutBeat = Math.floor(beat) + 12.5 + 2 * Math.floor(Math.random() * 4);
     }
     if (!this.bubble) return;
     const age = beat - this.bubble.at;
-    if (age >= 3.5) {
+    if (age >= shoutBeats) {
       this.bubble = null;
       return;
     }
-    // After a quick hit, leave the punchline readable without pointing at the next monster.
-    drawBubble(this, this.bubble.lines, this.side, target === this.bubble.target, age, reduced.matches);
+    drawBubble(this, this.bubble, target === this.bubble.target ? mouth : null, age, reduced.matches);
   }
 
   backdrop() {
@@ -179,6 +169,7 @@ export class Field {
     }
     slime.draw(ctx, time, false, floor);
     const hits = this.effects.filter(e => e.type === 'hit' && time - e.at < .2);
+    let mouth;
     for (const victim of round.targets) {
       const pos = this.position(victim.lane);
       const recent = hits.findLast(e => e.target.lane === null || victim.lane === null || e.target.lane === victim.lane);
@@ -188,7 +179,8 @@ export class Field {
       const monster = cast[victim.monster];
       const tilt = active && !reduced.matches ? .055 * Math.sin(time * 67) : 0;
       const scale = reduced.matches ? 1 : (1 + pulse * .035) * (1 - (1 - enter) ** 2);
-      this.monster(active ? monster.hurt : monster.face, pos, scale, tilt);
+      mouth = this.monster(active ? monster.hurt : monster.face, pos, scale, tilt,
+        active ? monster.hurtMouth : monster.mouth);
     }
     for (const hit of hits) {
       const pos = this.position(hit.target.lane);
@@ -209,7 +201,7 @@ export class Field {
       const pos = this.position(round.targetFor(note.lane).lane);
       attack(ctx, note, x[note.lane], target, pos.x, pos.y, size, Math.max(0, time - note.time), reduced.matches);
     }
-    this.shout(round.targets[0], beat, hits.length > 0);
+    this.shout(round, beat, hits.length > 0, mouth);
   }
 
   lane(lane, phase, secondsPerBeat, down) {

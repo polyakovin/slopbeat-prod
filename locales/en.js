@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Tap the portrait to smack the monster.',
   defeated: n => `Defeated ×${n}`,
   shouts: {
-    banana: '100% CAT.\n0% AI.\nTRUST ME!',
-    octo: '8 ARMS.\n0 EXCUSES.\n1 TOAST.',
-    fish: 'UNLOCK\nYOUR INNER\nNOODLE!',
-    hand: 'EXACTLY\n5 FINGERS.\nI CHECKED!',
-    tears: 'MY FIRST\nBIRTHDAY.\nZERO LIKES…',
-    shrimp: 'TYPE AMEN\nFOR 10X\nBLESSINGS!',
-    avocado: 'GET RIPPED\nBEFORE\nYOU RIPEN!',
-    bride: 'HE CHOSE\nA PEAR?!\nPART 47',
-    cash: 'I MADE SIX\nFIGURES!\nALL ZEROS!',
-    orange: 'MOM, AM I\nADOPTED?!\nPART 368',
-    glass: 'THIS CRUNCH\nWILL REWIRE\nYOUR BRAIN!',
-    sneaker: 'I OUTRAN\nMY LIMITING\nBELIEFS!',
-    matcha: 'THIS DROP\nATTRACTS\nWEALTH!',
-    pigeon: 'FROM ZERO\nTO FIRST\nCRUMB!',
-    skull: 'BREAKING!\nYOUR HEAD\nHAS BONES!',
+    banana: [
+      '100% CAT.\n0% AI.\nTRUST ME!', 'CHAT, IS\nTHIS PEEL\nREAL?',
+      'GROK, IS\nTHAT MY CAT?', 'BRO REALLY\nSAID\nMEOW.',
+    ],
+    octo: [
+      '8 ARMS.\n0 EXCUSES.\n1 TOASTER.', 'LET HIM\nCOOK.\nOH NO.',
+      'WHY IS MY\nTOAST\nTYPING?', 'GPT, TOAST.\nNO LIMBS.\nTRY AGAIN.',
+    ],
+    fish: [
+      'UNLOCK\nYOUR INNER\nNOODLE!', 'IS THE SOUP\nOK THO?',
+      'GPT, RECIPE\nPLS. NO\nJUMPSCARES.', 'MY RAMEN\nJUST LEFT\nTHE CHAT.',
+    ],
+    hand: [
+      'EXACTLY\n5 FINGERS.\nI CHECKED!', 'BRO GOT\nTHE EXTRA\nTHUMB DLC.',
+      'GROK,\nCOUNT AGAIN.', 'AI? LOOK AT\nTHE HANDS.',
+    ],
+    tears: [
+      'MY FIRST\nBIRTHDAY.\nZERO LIKES…', 'WHO’S HERE\nBEFORE I\nTURN TWO?',
+      'ONE LIKE =\nONE TISSUE', 'GPT, WISH\nME A HAPPY\nBIRTHDAY.',
+    ],
+    shrimp: [
+      'TYPE AMEN\nFOR 10X\nBLESSINGS!', 'GROK, DOES\nAMEN STACK?',
+      'I SAID AMEN.\nWHERE’S\nMY CAR?', 'AMEN FROM\nTHE AIR\nFRYER!',
+    ],
+    avocado: [
+      'GET RIPPED\nBEFORE\nYOU RIPEN!', 'NATTY OR\nGUAC?',
+      'DROP THE\nROUTINE,\nKING.', 'GPT, ADD\nABS. KEEP\nTHE PIT.',
+    ],
+    bride: [
+      'HE CHOSE\nA PEAR?!\nPART 47', 'GIRL,\nTHAT’S A\nRED FLAG.',
+      'WE RIDE\nAT DAWN.\nTAG THE PEAR', 'CLAUDE,\nWRITE MY\nBREAKUP TXT.',
+    ],
+    cash: [
+      'CLAUDE, MAKE\nME RICH.\nNO MISTAKES.', 'I MADE SIX\nFIGURES!\nALL ZEROS!',
+      'HOW MUCH?\nCHECK DMS.\nHOW MUCH?', 'BRO SELLS\nCOURSES ON\nCOURSES.',
+    ],
+    orange: [
+      'MOM, AM I\nADOPTED?!\nPART 368', 'CHAT, WE\nHAVE THE\nSAME PEEL!',
+      'DAY 63 OF\nASKING FOR\nA DNA TEST.', 'GROK, WHO’S\nMY DAD?',
+    ],
+    glass: [
+      'THIS CRUNCH\nWILL REWIRE\nYOUR BRAIN!', 'ANYONE ELSE\nTASTE THAT?',
+      'MY TEETH\nFELT THIS.', 'GPT, MUTE\nMY TEETH.',
+    ],
+    sneaker: [
+      'I OUTRAN\nMY LIMITING\nBELIEFS!', 'BRO RAN\nOUT OF\nRENDER TIME.',
+      'LINK TO\nTHE LEFT\nSHOE PLS?', 'GPT, DELETE\nTHE FENCE.',
+    ],
+    matcha: [
+      'THIS DROP\nATTRACTS\nWEALTH!', 'SONG NAME?\nEDIT… NVM\nFOUND IT.',
+      'WE MAKIN’ IT\nOUT OF THE\nCAFÉ!', 'GPT, REMIX\nMY ORDER.',
+    ],
+    pigeon: [
+      'FROM ZERO\nTO FIRST\nCRUMB!', 'GROK, WHAT\nAIRLINE\nIS THIS?',
+      'BRO THINKS\nHE’S A\nBOEING.', 'WHY IS MY\nFLIGHT\nEATING?',
+    ],
+    skull: [
+      'BREAKING!\nYOUR HEAD\nHAS BONES!', 'WHO’S STILL\nBREATHING\nIN 2026?',
+      'SOURCE?\nTRUST ME\nBRO.', 'GPT, SUM UP\nMY LIFE IN\nONE WORD.',
+    ],
   },
-  cliches: [
-    'YOU’RE\nABSOLUTELY\nRIGHT!!!',
-    'NO FLUFF.\nNO NOISE.\nJUST FACTS.',
-    'WANT ME\nTO MAKE IT\nEVEN WORSE?',
-    'YOU’RE\nAHEAD OF\n99% OF US!',
-    'HERE’S\nTHE WILD\nPART…',
-    'LET’S\nUNPACK YOUR\nTRAUMA!',
-  ],
   monsters: {
     banana: ['Bananapaws', '“Are you a cat or a banana?” “Yes.”'],
     octo: ['Octoast', 'Two slices went in. Eight tentacles and a pancake recipe came out.'],

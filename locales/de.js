@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Tipp aufs Bild, um dem Monster eine zu verpassen.',
   defeated: n => `${n}-mal besiegt`,
   shouts: {
-    banana: 'ICH BIN\nBANANE.\nDAS IST OK!',
-    octo: '8 ARME.\n0 AUSREDEN.\n1 TOAST.',
-    fish: 'WECK DIE\nNUDEL\nIN DIR!',
-    hand: 'EXAKT\n5 FINGER.\nGEPRÜFT!',
-    tears: 'MEIN ERSTER\nGEBURTSTAG.\nNULL LIKES…',
-    shrimp: 'SCHREIB\nAMEN FÜR\n10X GLÜCK!',
-    avocado: 'SIXPACK\nIN 3 TAGEN\nOHNE SPORT!',
-    bride: 'ER NAHM\nDIE BIRNE!\nTEIL 47',
-    cash: 'MEINE ERSTE\nMILLION!\nSCHULDEN!',
-    orange: 'BIN ICH\nADOPTIERT?!\nTEIL 368',
-    glass: 'DIESER BISS\nRESETTET\nDEIN HIRN!',
-    sneaker: 'RAUS AUS\nDEM KOMFORT-\nKÄFIG!',
-    matcha: 'DIESER BEAT\nMACHT DICH\nREICH!',
-    pigeon: 'VON NULL\nAUF HUNDERT\nKRÜMEL!',
-    skull: 'SCHOCK!\nIN DIR IST\nEIN SKELETT!',
+    banana: [
+      'ICH BIN\nBANANE.\nDAS IST OK!', 'GROK, IST\nDIE KATZE\nBIO?',
+      'WAS LETZTE\nPREIS PRO\nKILO?', 'FAKE!\nMEINE MIAUT\nANDERS.',
+    ],
+    octo: [
+      '8 ARME.\n0 AUSREDEN.\n1 TOAST.', 'DER TOAST\nHAT MICH\nGEBLOCKT.',
+      'BRUDER,\nDAS BROT\nGREIFT AN.', 'GPT, TOAST.\nOHNE ARME!\nVERSUCH 83.',
+    ],
+    fish: [
+      'WECK DIE\nNUDEL\nIN DIR!', 'GPT, MACH\nDIE SUPPE\nLEBENDIG!',
+      'HAT DIE\nSUPPE GERADE\nGEBLINZELT?', 'HAT MEIN\nDÖNER AUCH\nGEMACHT.',
+    ],
+    hand: [
+      'EXAKT\n5 FINGER.\nGEPRÜFT!', 'GROK, ZÄHL\nNOCH MAL.',
+      'EIN DAUMEN\nIST IM ABO\nINKLUSIVE.', 'KI ERKENNT\nMAN AN DEN\nHÄNDEN!',
+    ],
+    tears: [
+      'MEIN ERSTER\nGEBURTSTAG.\nNULL LIKES…', '1 LIKE =\n1 TRÄNE\nWENIGER',
+      'WER WAR\nVOR DEM HYPE\nSCHON HIER?', 'GPT, TU SO,\nALS WÄRST\nDU MEIN FAN.',
+    ],
+    shrimp: [
+      'SCHREIB\nAMEN FÜR\n10X GLÜCK!', 'AMEN AUS\nBIELEFELD!',
+      'AMEN.\nWO BLEIBT\nDER BENZ?', 'GROK, ZÄHLT\nAMEN AUCH\nRÜCKWÄRTS?',
+    ],
+    avocado: [
+      'SIXPACK\nIN 3 TAGEN\nOHNE SPORT!', 'WAS DRÜCKST\nDU, BRUDI?',
+      'NATURAL?\nDER KERN\nSAGT NEIN.', 'GPT, MACH\nMIR MUSKELN.\nOHNE SPORT.',
+    ],
+    bride: [
+      'ER NAHM\nDIE BIRNE!\nTEIL 47', 'SCHATZ,\nDER IST ’NE\nRED FLAG.',
+      'WER MARKIERT\nDIE BIRNE?', 'CLAUDE,\nMACH DU MIT\nIHM SCHLUSS.',
+    ],
+    cash: [
+      'CLAUDE, MACH\nMICH REICH.\nOHNE FEHLER!', 'MEINE ERSTE\nMILLION!\nSCHULDEN!',
+      'KOMM IN\nDIE GRUPPE!\nPORSCHE!!!', 'PREIS?\nIST RAUS\nPER PN.',
+    ],
+    orange: [
+      'BIN ICH\nADOPTIERT?!\nTEIL 368', 'TAG 42.\nWANN\nDNA-TEST?',
+      'DIE NASE\nIST GANZ\nDER PAPA.', 'GROK, WER\nHAT MICH\nGESCHÄLT?',
+    ],
+    glass: [
+      'DIESER BISS\nRESETTET\nDEIN HIRN!', 'WER HAT’S\nAUCH IM ZAHN\nGESPÜRT?',
+      'MEIN NACHBAR\nHÖRT MIT.', 'GPT, MEINE\nZÄHNE BITTE\nAUF STUMM!',
+    ],
+    sneaker: [
+      'RAUS AUS\nDEM KOMFORT-\nKÄFIG!', 'HAT WER\nDEN LINK\nZUM SCHUH?',
+      'BRUDER IST\nEINFACH WEG.', 'GPT, MACH\nDEN ZAUN\nWEG.',
+    ],
+    matcha: [
+      'DIESER BEAT\nMACHT DICH\nREICH!', 'WIE HEISST\nDER TRACK?\nHAB’S JETZT.',
+      'DARAUF\nERST MAL\n’N KAFFEE.', 'GPT, MACH\nDEN BASS\nLAKTOSEFREI.',
+    ],
+    pigeon: [
+      'VON NULL\nAUF HUNDERT\nKRÜMEL!', 'GROK,\nFLIEGT DIE\nNACH MALLE?',
+      'SIE DÜRFEN\nHIER NICHT\nPARKEN!', 'PÜNKTLICHER\nALS DIE BAHN',
+    ],
+    skull: [
+      'SCHOCK!\nIN DIR IST\nEIN SKELETT!', 'QUELLE?\nVERTRAU MIR,\nBRUDER.',
+      'WER ATMET\n2026 NOCH?', 'GPT, MEIN\nLEBEN IN\nEINEM WORT!',
+    ],
   },
-  cliches: [
-    'DU HAST\nABSOLUT\nRECHT!!!',
-    'KLARTEXT.\nKEINE SHOW.\nNUR FAKTEN.',
-    'SOLL ICH’S\nNOCH ÄRGER\nMACHEN?',
-    'DU BIST\n99 % SCHON\nVORAUS!',
-    'JETZT\nWIRD’S\nWILD…',
-    'LASS UNS\nDEIN TRAUMA\nAUSPACKEN!',
-  ],
   monsters: {
     banana: ['Miaunane', '„Bist du eine Katze oder eine Banane?“ „Ja.“'],
     octo: ['Toastkrake', 'Zwei Scheiben Brot rein. Acht Tentakel und ein Waffelrezept raus.'],

@@ -48,30 +48,67 @@ export default {
   portraitHint: 'Toca no retrato para dar uma palmada ao monstro.',
   defeated: n => `Vitórias ×${n}`,
   shouts: {
-    banana: '100% GATO!\n0% IA!',
-    octo: 'NÃO ERA PÃO!\nPARTE 8',
-    fish: 'O RAMEN\nCOMEU\nO CHEF!',
-    hand: '5 DEDOS!\nEU CONTEI!',
-    tears: 'FAÇO ANOS\nE NEM UM\nGOSTO!',
-    shrimp: '1 ÁMEN =\n7 MILAGRES!',
-    avocado: 'BÍCEPS\nEM 3 MIN!',
-    bride: 'TROCOU-ME\nPOR UMA\nPERA!',
-    cash: 'DE ANANÁS\nA CEO\nNUM DIA!',
-    orange: 'COMI\nO MEU GÉMEO!',
-    glass: 'ASMR EM 8K!\nCRAC!',
-    sneaker: 'FUGI DO ZOO\nEM DIRETO!',
-    matcha: 'O DROP\nÉ SÓ\nPARA VIPS!',
-    pigeon: 'VOO GRÁTIS!\nASAS\nÀ PARTE!',
-    skull: '99%\nDAS PESSOAS\nTÊM OSSOS!',
+    banana: [
+      '100% GATO!\n0% IA!', 'GROK, ISTO\nMIA?',
+      'FIZ PSPSPS\nA UMA BANANA', 'GATO GPT\nÉS TU?',
+    ],
+    octo: [
+      'NÃO ERA PÃO!\nPARTE 8', 'LINK DA\nTORRADEIRA\nSFF',
+      'O POLVO\nJÁ VEM\nINCLUÍDO?', 'GPT, TORRA\nO PÃO.\nSÓ O PÃO!',
+    ],
+    fish: [
+      'O RAMEN\nCOMEU\nO CHEF!', 'A RECEITA\nSEM O GRITO\nDO PEIXE SFF',
+      'LOGO EU\nQUE ESTAVA\nA JANTAR', 'GROK, QUEM\nCOME QUEM?',
+    ],
+    hand: [
+      '5 DEDOS!\nEU CONTEI!', 'SÓ EU É\nQUE VEJO\nSEIS?',
+      'CLAUDE,\nTIRA UM\nDEDO. UM.', 'VÊ-SE LOGO\nPELAS MÃOS\nQUE É IA',
+    ],
+    tears: [
+      'FAÇO ANOS\nE NEM UM\nGOSTO!', 'QUEM CHOROU\nLOGO AOS 2\nSEGUNDOS?',
+      'UM GOSTO\nE ADOTO\nO GATINHO', 'GPT, JUNTA\nAMIGOS\nÀ MINHA FOTO',
+    ],
+    shrimp: [
+      '1 ÁMEN =\n7 MILAGRES!', 'PELO SIM,\nPELO NÃO,\nÁMEN!',
+      'MANDEI A\n10 GRUPOS.\nE AGORA?', 'GROK, ÁMEN\nSEM ACENTO\nCONTA?',
+    ],
+    avocado: [
+      'BÍCEPS\nEM 3 MIN!', 'NATURAL\nOU ADUBADO?',
+      'GPT, QUERO\nABDOMINAIS\nSEM TREINO', 'QUANTO É QUE\nO CAROÇO\nLEVANTA?',
+    ],
+    bride: [
+      'TROCOU-ME\nPOR UMA\nPERA!', 'E A VERSÃO\nDA PERA?',
+      'MIL GOSTOS\nE SAI\nA PARTE 2!', 'CLAUDE,\nTIRA O MEU\nEX DA FOTO',
+    ],
+    cash: [
+      'DE ANANÁS\nA CEO\nNUM DIA!', 'CLAUDE,\nFAZ-ME RICO.\nSEM ERROS.',
+      'PREÇO POR\nMENSAGEM\nSFF', 'JÁ FATURO\nSETE DÍGITOS\nEM CÊNTIMOS',
+    ],
+    orange: [
+      'COMI\nO MEU GÉMEO!', 'ACABOU DE\nCOMER O\nIRMÃO?!',
+      'GROK, ISTO\nÉ LEGAL?', 'É A CARA DO\nCARTEIRO',
+    ],
+    glass: [
+      'ASMR EM 8K!\nCRAC!', 'ATÉ ME\nDOERAM\nOS DENTES',
+      'SÓ EU OUVI\nISTO SEM\nSOM?', 'GPT, TIRA\nO SOM AOS\nMEUS DENTES',
+    ],
+    sneaker: [
+      'FUGI DO ZOO\nEM DIRETO!', 'E A OUTRA\nSAPATILHA?',
+      'EU A CORRER\nPARA O\nAUTOCARRO', 'GPT, APAGA\nA JAULA',
+    ],
+    matcha: [
+      'O DROP\nÉ SÓ\nPARA VIPS!', 'MÚSICA SFF\nO SHAZAM\nDESISTIU',
+      'VIM PELO SOM\nSAÍ COM SEDE', 'GPT, QUERO\nSER VIRAL\nSEM DANÇAR',
+    ],
+    pigeon: [
+      'VOO GRÁTIS!\nASAS\nÀ PARTE!', 'O MILHO\nVAI À PARTE?',
+      'FILMEI DA\nMINHA\nVARANDA', 'GROK, É\nUM DRONE\nCOM BICO?',
+    ],
+    skull: [
+      '99%\nDAS PESSOAS\nTÊM OSSOS!', 'AGORA ESTOU\nA RESPIRAR\nEM MANUAL',
+      'GPT, DIZ-ME\nQUE NÃO É\nNADA', 'FONTE:\nO MEU PRIMO\nÉ MÉDICO',
+    ],
   },
-  cliches: [
-    'ÓTIMA\nPERGUNTA!',
-    'SÓ 1%\nCONSEGUE\nVER!',
-    'MIL GOSTOS\nE SAI\nA PARTE 2!',
-    'SOU UMA IA,\nNÃO SINTO\nDOR!',
-    'TENS TODA\nA RAZÃO!',
-    'NEM A\nCIÊNCIA\nEXPLICA!',
-  ],
   monsters: {
     banana: ['Bananamiau', '«És um gato ou uma banana?» «Sou.»'],
     octo: ['Polvadeira', 'Pões duas fatias de pão. Saem oito tentáculos e uma receita de pastéis de nata.'],
