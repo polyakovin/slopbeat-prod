@@ -28,6 +28,7 @@
 }
 .disc.tubular-tunes { --label: var(--cyan); }
 .disc.six-fingers { --label: #66f5a6; }
+.disc.midnight-polka { --label: #ffb341; }
 .disc svg {
   position: absolute; width: 54%; height: 54%; right: -9%; top: -3%;
   fill: var(--label); stroke: #0c0828; stroke-width: 10; paint-order: stroke;
