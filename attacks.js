@@ -1,6 +1,6 @@
-import { flight } from './flight.js?v=0944efca5c18933c61db254318d9356527335806';
-import { sprite } from './cast.js?v=0944efca5c18933c61db254318d9356527335806';
-import { weaponArt } from './weapons.js?v=0944efca5c18933c61db254318d9356527335806';
+import { flight } from './flight.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { sprite } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { weaponArt } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
 
 const gold = '#ffe732';
 const white = '#fffee4';
@@ -168,24 +168,26 @@ export function continuous(ctx, effect, from, to, size, ring, time) {
   const { note, at, contact, still } = effect;
   const id = note.weapon;
   const tool = id === 'chainsaw' || id === 'drill';
-  const side = note.lane ? 1 : -1;
+  const facing = note.lane ? -1 : 1;
   const age = still ? 0 : time - at;
   const t = still ? 1 : Math.min(1, age / (contact - at));
   const lift = 1 - (1 - t) ** 2;
   const width = size * (from.scale + ((tool ? 1.22 : .94) - from.scale) * lift);
   // Allow room for recoil at the outside edge of a narrow phone.
   const offset = Math.min(size * .74, ring.margin - size * .55);
-  const endX = tool ? to.x + side * size * .38 : ring.x + side * offset;
+  const endX = tool ? to.x - facing * size * .38 : ring.x - facing * offset;
   const endY = tool ? to.y + size * .61 : ring.y - size * 1.38;
   const x = from.x + (endX - from.x) * lift;
   const y = from.y + (endY - from.y) * lift;
   const distance = Math.hypot(to.x - x, to.y - y) / width;
-  const angle = Math.atan2(to.y - y, to.x - x);
+  // Aim in the mirrored coordinate system so the grip stays below the barrel.
+  const angle = Math.atan2(to.y - y, facing * (to.x - x));
   const aim = angle + (id === 'tesla' ? 35 : 40) * Math.PI / 180;
   const turn = from.turn + (aim - from.turn) * Math.min(1, lift * 2);
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.translate(x, y);
+  ctx.scale(facing, 1);
   ctx.rotate(angle);
   ctx.scale(width, width);
   if (tool) {

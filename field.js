@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=0944efca5c18933c61db254318d9356527335806';
-import { continuous, projectile } from './attacks.js?v=0944efca5c18933c61db254318d9356527335806';
-import { travel } from './flight.js?v=0944efca5c18933c61db254318d9356527335806';
-import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=0944efca5c18933c61db254318d9356527335806';
-import { Slime } from './slime.js?v=0944efca5c18933c61db254318d9356527335806';
-import { cast, sprite } from './cast.js?v=0944efca5c18933c61db254318d9356527335806';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=0944efca5c18933c61db254318d9356527335806';
+import { weaponArt } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { continuous, projectile } from './attacks.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { travel } from './flight.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { Slime } from './slime.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { cast, sprite } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
 
 const colors = ['#23efff', '#ff489b'];
 const lightBars = [9, 6, 8, 4, 6, 3, 2];
@@ -92,6 +92,14 @@ function hearts(ctx, x, y, size, lives) {
     }
     ctx.restore();
   }
+  ctx.restore();
+}
+
+function weaponIcon(ctx, note, x, y, size, turn = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (note.length && note.lane) ctx.scale(-1, 1);
+  sprite(ctx, weaponArt[note.weapon], 0, 0, size, turn);
   ctx.restore();
 }
 
@@ -548,7 +556,7 @@ export class Field {
       if (note.length) this.tail(note, head, time);
       if (paired && note.lane === 1) chord(ctx, width - head.x, head.x, head.y, diameter);
       marker(ctx, head, diameter, note.lane, paired, Math.abs(dt) <= round.level.perfect);
-      sprite(ctx, weaponArt[note.weapon], head.x, head.y, diameter, head.turn);
+      weaponIcon(ctx, note, head.x, head.y, diameter, head.turn);
       if (note.length && head.scale > .62) {
         text(ctx, labels.hold, head.x, head.y - diameter * .67, diameter * .19, yellow, -.06, laneTextWidth * clamp(head.scale));
       }
@@ -558,7 +566,7 @@ export class Field {
       // A contact tool leaves a small control icon after it reaches the monster.
       if (time >= contact && (note.weapon === 'chainsaw' || note.weapon === 'drill')) {
         ctx.globalAlpha = .65;
-        sprite(ctx, weaponArt[note.weapon], cx, target, size * .56);
+        weaponIcon(ctx, note, cx, target, size * .56);
         ctx.globalAlpha = 1;
       }
       ring(ctx, cx, target, size * .61, yellow, size * .05, clamp((time - note.time) / (note.end - note.time)));
