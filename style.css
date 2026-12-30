@@ -1,10 +1,10 @@
 @font-face {
   font-family: Rubik; font-weight: 300 900; font-display: swap;
-  src: url(assets/fonts/rubik-latin-wght-normal.woff2?v=f2722a6cf800513893dde228b747ac20782c8aae) format('woff2');
+  src: url(assets/fonts/rubik-latin-wght-normal.woff2?v=77eaf152dc1e5badc52758a8d8993dfc809886a3) format('woff2');
 }
 @font-face {
   font-family: Rubik; font-weight: 300 900; font-display: swap;
-  src: url(assets/fonts/rubik-cyrillic-wght-normal.woff2?v=f2722a6cf800513893dde228b747ac20782c8aae) format('woff2');
+  src: url(assets/fonts/rubik-cyrillic-wght-normal.woff2?v=77eaf152dc1e5badc52758a8d8993dfc809886a3) format('woff2');
   unicode-range: U+0400-045F, U+0490-0491, U+2116;
 }
 :root {

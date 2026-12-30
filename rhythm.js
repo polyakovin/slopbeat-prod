@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
-import { holdWeapons, tapWeapons } from './weapons.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
-import { cast } from './cast.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { bars } from './hityao.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
+import { holdWeapons, tapWeapons } from './weapons.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
+import { cast } from './cast.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
 
 export const monsterLives = 3;
 export const countInBeats = 3;
@@ -42,11 +42,10 @@ export function makeChart(difficulty, beats = Infinity, available, patterns = ba
   let tapIndex = 0, holdIndex = 0;
   for (const [bar, row] of patterns.entries()) {
     const pattern = row[column];
-    // A bar can use eighths or sixteenths for syncopated syllables.
-    const slotBeats = 4 / pattern.length;
+    // A bar can use eighths, triplets or sixteenths for syncopated syllables.
     for (let slot = 0; slot < pattern.length; slot++) {
       const key = pattern[slot];
-      const beat = bar * 4 + slot * slotBeats;
+      const beat = (bar * pattern.length + slot) * 4 / pattern.length;
       const length = key === 'L' || key === 'R' ? Number(pattern[slot + 1]) : 0;
       if (beat + length > beats - 2) continue;
       for (let lane = 0; lane < 2; lane++) {

@@ -1,7 +1,9 @@
-import { timing, bars } from './hityao.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
-import * as tubular from './tubular-tunes.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { timing, bars } from './hityao.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
+import * as tubular from './tubular-tunes.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
+import * as six from './six-fingers.js?v=77eaf152dc1e5badc52758a8d8993dfc809886a3';
 
 export const songs = {
   hityao: { name: 'Bounce Back', file: 'music.mp3', timing, bars },
   'tubular-tunes': { name: 'Tubular Tunes', file: 'tubular-tunes.mp3', timing: tubular.timing, bars: tubular.bars },
+  'six-fingers': { name: 'Santa’s Got Six Fingers', file: 'six-fingers.mp3', timing: six.timing, bars: six.bars },
 };
