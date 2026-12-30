@@ -1,10 +1,10 @@
-import { contactTools, weaponArt } from './weapons.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { continuous, projectile } from './attacks.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { travel } from './flight.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { Slime } from './slime.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { cast, sprite } from './cast.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
+import { contactTools, weaponArt } from './weapons.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { continuous, projectile } from './attacks.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { travel } from './flight.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { Slime } from './slime.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { cast, sprite } from './cast.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
 
 const colors = ['#23efff', '#ff489b'];
 const lightBars = [9, 6, 8, 4, 6, 3, 2];
@@ -17,6 +17,7 @@ const reaction = .19;
 const ringRadius = .55;
 const clamp = n => Math.max(0, Math.min(1, n));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const coarsePointer = matchMedia('(pointer: coarse)');
 const sameSpot = (a, b) => a === null || b === null || a === b;
 
 export function scaleCanvas(canvas) {
@@ -471,9 +472,6 @@ export class Field {
     }
     ring(ctx, 0, 0, radius * .82, color + '74', 2);
     ctx.fillStyle = down ? ink : color;
-    ctx.beginPath();
-    ctx.arc(0, 0, size * (onBeat ? .095 : .075), 0, 2 * pi);
-    ctx.fill();
     for (const sign of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(sign * radius * 1.11, 0);
@@ -481,6 +479,18 @@ export class Field {
       ctx.lineTo(sign * radius * 1.36, -size * .1);
       ctx.closePath();
       ctx.fill();
+    }
+    if (coarsePointer.matches) {
+      ctx.beginPath();
+      ctx.arc(0, 0, size * (onBeat ? .095 : .075), 0, 2 * pi);
+      ctx.fill();
+    } else {
+      ctx.font = '900 ' + size * .57 + 'px Rubik, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = down || pulse > .5 ? ink : color;
+      // Rubik capitals are 0.7 em tall. Center them on the hit line.
+      ctx.fillText(lane ? 'J' : 'F', 0, size * .2);
     }
     ctx.restore();
   }
