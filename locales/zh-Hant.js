@@ -11,6 +11,7 @@ export default {
     hard: ['困難', '有時要兩邊一起按，有時得按住一邊，再點另一邊。'],
   },
   volume: '音量',
+  effects: '音效',
   mute: '關閉聲音',
   unmute: '開啟聲音',
   close: '關閉',

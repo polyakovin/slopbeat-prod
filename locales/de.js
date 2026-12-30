@@ -11,6 +11,7 @@ export default {
     hard: ['Schwer', 'Tippe auf beide Seiten gleichzeitig oder halte eine Seite gedrückt und tippe auf die andere.'],
   },
   volume: 'Lautstärke',
+  effects: 'Effekte',
   mute: 'Ton ausschalten',
   unmute: 'Ton einschalten',
   close: 'Schließen',

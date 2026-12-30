@@ -11,6 +11,7 @@ export default {
     hard: ['Difficile', 'Tocca entrambi i lati insieme o tieni premuto da un lato e tocca l’altro.'],
   },
   volume: 'Volume',
+  effects: 'Effetti',
   mute: 'Disattiva audio',
   unmute: 'Attiva audio',
   close: 'Chiudi',

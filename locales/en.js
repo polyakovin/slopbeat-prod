@@ -11,6 +11,7 @@ export default {
     hard: ['Hard', 'Tap both sides at once, or hold one side and tap the other.'],
   },
   volume: 'Volume',
+  effects: 'Effects',
   mute: 'Mute',
   unmute: 'Unmute',
   close: 'Close',

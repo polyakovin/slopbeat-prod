@@ -1,6 +1,6 @@
-import { flight } from './flight.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { sprite } from './cast.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { contactTools, weaponArt } from './weapons.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
+import { flight } from './flight.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { sprite } from './cast.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { contactTools, weaponArt } from './weapons.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
 
 const gold = '#ffe732';
 const white = '#fffee4';

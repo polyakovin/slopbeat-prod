@@ -11,6 +11,7 @@ export default {
     hard: ['Sulit', 'Ketuk kedua sisi sekaligus, atau tahan satu sisi sambil mengetuk sisi lainnya.'],
   },
   volume: 'Volume',
+  effects: 'Efek suara',
   mute: 'Matikan suara',
   unmute: 'Nyalakan suara',
   close: 'Tutup',

@@ -11,6 +11,7 @@ export default {
     hard: ['むずかしい', '左右同時押しや、片方を長押ししながらのタップに挑戦！'],
   },
   volume: '音量',
+  effects: '効果音',
   mute: '音を消す',
   unmute: '音を出す',
   close: '閉じる',

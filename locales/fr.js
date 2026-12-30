@@ -11,6 +11,7 @@ export default {
     hard: ['Difficile', 'Tape des deux côtés à la fois ou garde un doigt appuyé d’un côté et tape de l’autre.'],
   },
   volume: 'Volume',
+  effects: 'Effets',
   mute: 'Couper le son',
   unmute: 'Activer le son',
   close: 'Fermer',

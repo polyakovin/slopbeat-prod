@@ -1,4 +1,4 @@
-import { creatureFiles, picture } from './assets.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
+import { creatureFiles, picture } from './assets.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
 
 // Mouth anchors are fractions of the idle and hurt sprites, measured from the top left.
 // The spill colours are sampled by eye from each character's ink and highlights.

@@ -1,14 +1,14 @@
-import { asset, cachedAssets } from './assets.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { beatAt, makeChart, Round } from './rhythm.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { songs } from './songs.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { openMachine, disc } from './machine.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { cast, loadCast, sprite } from './cast.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { loadWeapons } from './weapons.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { languages, selectLanguage } from './i18n.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { AudioPlayer } from './audio.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { Slime } from './slime.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import { Field, scaleCanvas } from './field.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
+import { asset, cachedAssets } from './assets.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { beatAt, makeChart, Round } from './rhythm.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { songs } from './songs.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { openMachine, disc } from './machine.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { cast, loadCast, sprite } from './cast.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { loadWeapons } from './weapons.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { languages, selectLanguage } from './i18n.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { AudioPlayer } from './audio.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { Slime } from './slime.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { Field, scaleCanvas } from './field.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -20,6 +20,14 @@ try {
   if (data && Object.hasOwn(languages.en.levels, data.difficulty)) Object.assign(saved, data);
 } catch { /* Play without persistence in restricted browser contexts. */ }
 if (!Number.isInteger(saved.volume) || saved.volume < 1 || saved.volume > 100) delete saved.volume;
+for (const key of ['musicVolume', 'effectsVolume']) {
+  if (!Number.isInteger(saved[key]) || saved[key] < 0 || saved[key] > 100) delete saved[key];
+}
+if (saved.musicVolume === 0 && saved.effectsVolume === 0) {
+  saved.muted = true;
+  delete saved.musicVolume;
+  delete saved.effectsVolume;
+}
 
 function save() {
   try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch { /* Session only. */ }
@@ -31,7 +39,9 @@ const skyline = $('.backdrop.wide');
 const dialog = $('#popup');
 const notice = $('#notice');
 const offlineStatus = $('#offlineStatus');
-const volume = $('#volume');
+const musicVolume = $('#musicVolume');
+const effectsVolume = $('#effectsVolume');
+const volumeBtn = $('#volumeBtn');
 const audio = new AudioPlayer();
 const visuals = Promise.all([
   ...Array.from(document.images, image => image.decode()),
@@ -126,16 +136,25 @@ function updateMenu({ load = false } = {}) {
   updateSound();
 }
 
-function updateSound(level = saved.muted ? 0 : saved.volume ?? 100) {
-  audio.setVolume(level / 100);
-  const value = percent(level / 100);
-  volume.value = level;
-  volume.style.setProperty('--level', level + '%');
-  volume.setAttribute('aria-valuetext', value);
-  $('#volumeValue').value = value;
-  $('#volumeBtn').textContent = value;
-  $('#volumeBtn').setAttribute('aria-label', t.volume + ' · ' + value);
-  $('#volumeBtn').title = t.volume;
+function updateSound() {
+  const previous = saved.volume ?? 100;
+  musicVolume.value = saved.muted ? 0 : saved.musicVolume ?? previous;
+  effectsVolume.value = saved.muted ? 0 : saved.effectsVolume ?? previous;
+  applySound();
+}
+
+function applySound() {
+  audio.setVolumes(musicVolume.valueAsNumber / 100, effectsVolume.valueAsNumber / 100);
+  const summary = [t.volume];
+  for (const slider of [musicVolume, effectsVolume]) {
+    const value = percent(slider.valueAsNumber / 100);
+    slider.style.setProperty('--level', slider.value + '%');
+    slider.setAttribute('aria-valuetext', value);
+    slider.nextElementSibling.value = value;
+    summary.push(slider.labels[0].textContent + ' ' + value);
+  }
+  volumeBtn.title = summary.join(' · ');
+  volumeBtn.setAttribute('aria-label', volumeBtn.title);
   for (const button of $$('.sound')) {
     button.setAttribute('aria-label', audio.muted ? t.unmute : t.mute);
     button.querySelector('use').setAttribute('href', audio.muted ? '#muted' : '#speaker');
@@ -143,18 +162,23 @@ function updateSound(level = saved.muted ? 0 : saved.volume ?? 100) {
 }
 applyLanguage();
 menu.hidden = false;
-$('#volumeBtn').onclick = () => {
+volumeBtn.onclick = () => {
   show(t.volume, '', 'has-volume');
-  volume.focus({ preventScroll: true });
+  musicVolume.focus({ preventScroll: true });
 };
-// Preview the drag, but remember only the final level so sliding to zero
-// doesn't replace the previous volume with the last step before silence.
-volume.oninput = () => updateSound(volume.valueAsNumber);
-volume.onchange = () => {
-  saved.muted = volume.valueAsNumber === 0;
-  if (!saved.muted) saved.volume = volume.valueAsNumber;
-  save();
-};
+for (const slider of [musicVolume, effectsVolume]) {
+  // Commit only the finished drag so mute can restore the last audible mix.
+  slider.oninput = applySound;
+  slider.onchange = () => {
+    saved.muted = audio.muted;
+    if (!saved.muted) {
+      saved.musicVolume = musicVolume.valueAsNumber;
+      saved.effectsVolume = effectsVolume.valueAsNumber;
+      delete saved.volume;
+    }
+    save();
+  };
+}
 for (const button of $$('.sound')) {
   button.onclick = () => {
     saved.muted = !saved.muted;

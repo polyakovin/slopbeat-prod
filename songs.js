@@ -1,7 +1,7 @@
-import { timing, bars } from './hityao.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import * as tubular from './tubular-tunes.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import * as six from './six-fingers.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
-import * as polka from './midnight-polka.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
+import { timing, bars } from './hityao.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import * as tubular from './tubular-tunes.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import * as six from './six-fingers.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import * as polka from './midnight-polka.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
 
 export const songs = {
   hityao: { name: 'Bounce Back', file: 'music.mp3', timing, bars },

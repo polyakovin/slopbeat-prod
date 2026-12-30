@@ -1,4 +1,4 @@
-import { asset } from './assets.js?v=0d62514e2b09dc2a16c1edfc8fc13185f11a324b';
+import { asset } from './assets.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
@@ -14,9 +14,11 @@ function load(file) {
 
 // Leave normal levels untouched and round off peaks when two attacks coincide.
 // The half-gain input gives the shaper room for peaks up to twice full scale.
-function mixer(ctx, output) {
+function mixer(ctx, music, effects) {
   const input = ctx.createGain();
   input.gain.value = .5;
+  music.connect(input);
+  effects.connect(input);
   const limiter = ctx.createWaveShaper();
   limiter.curve = Float32Array.from({ length: 2049 }, (_, i) => {
     const sample = i / 512 - 2;
@@ -24,13 +26,13 @@ function mixer(ctx, output) {
     if (peak <= .8) return sample;
     return Math.sign(sample) * (.8 + .19 * Math.tanh((peak - .8) / .19));
   });
-  input.connect(limiter).connect(output);
-  return input;
+  return input.connect(limiter);
 }
 
 export class AudioPlayer {
   constructor() {
-    this.volume = 1;
+    this.musicVolume = 1;
+    this.effectsVolume = 1;
     this.files = {};
     this.decoding = {};
     this.buffers = {};
@@ -91,10 +93,11 @@ export class AudioPlayer {
   resume() {
     if (!this.context) {
       this.context = new AudioContext({latencyHint: 'interactive'});
-      this.master = this.context.createGain();
+      this.musicGain = this.context.createGain();
+      this.effectsGain = this.context.createGain();
+      this.master = mixer(this.context, this.musicGain, this.effectsGain);
       this.master.connect(this.context.destination);
-      this.mix = mixer(this.context, this.master);
-      this.master.gain.value = this.volume;
+      this.setVolumes(this.musicVolume, this.effectsVolume);
     }
     return this.context.resume();
   }
@@ -121,13 +124,17 @@ export class AudioPlayer {
   }
 
   get muted() {
-    return this.volume === 0;
+    return this.musicVolume === 0 && this.effectsVolume === 0;
   }
 
-  setVolume(volume) {
-    this.volume = volume;
+  setVolumes(music, effects) {
+    this.musicVolume = music;
+    this.effectsVolume = effects;
     if (this.music) this.setPlayback(!this.muted);
-    if (this.master) this.master.gain.value = volume;
+    if (this.context) {
+      this.musicGain.gain.value = music;
+      this.effectsGain.gain.value = effects;
+    }
   }
 
   play(key, volume, offset = 0, when = 0) {
@@ -136,7 +143,7 @@ export class AudioPlayer {
     const gain = ctx.createGain();
     node.buffer = this.buffers[key];
     gain.gain.value = volume;
-    node.connect(gain).connect(this.mix);
+    node.connect(gain).connect(key === 'music' ? this.musicGain : this.effectsGain);
     node.start(when, offset);
     return { node, gain };
   }
@@ -193,7 +200,7 @@ export class AudioPlayer {
         this.fade(this.holds[lane]);
         this.holds[lane] = null;
       }
-      if (type === 'hit' && !this.muted) {
+      if (type === 'hit' && this.effectsVolume > 0) {
         if (note.length) this.effect('smash', .38);
         else this.effect(note.weapon, .76, impactSounds.has(note.weapon) ? travelTime : 0);
       }

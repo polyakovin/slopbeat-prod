@@ -11,6 +11,7 @@ export default {
     hard: ['어려움', '양쪽을 동시에 누르거나 한쪽을 꾹 누른 채 반대쪽을 탭하세요.'],
   },
   volume: '음량',
+  effects: '효과음',
   mute: '소리 끄기',
   unmute: '소리 켜기',
   close: '닫기',
