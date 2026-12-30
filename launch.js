@@ -81,7 +81,7 @@ function prepareOffline(show, prepareAssets, checkMenu) {
 
 // A saved game opens immediately, including on a slow or missing connection.
 if (workers?.controller || !await refresh(() => true)) {
-  const { canRefresh, setOfflineStatus, prepareAssets } = await import('./app.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7');
+  const { canRefresh, setOfflineStatus, prepareAssets } = await import('./app.js?v=a29f93a0434690269446add81176ae787e6eede3');
   const checkMenu = () => refresh(() => !document.hidden && canRefresh());
   prepareOffline(setOfflineStatus, prepareAssets, checkMenu);
   if (current) {

@@ -1,10 +1,10 @@
-import { contactTools, weaponArt } from './weapons.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { continuous, projectile } from './attacks.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { travel } from './flight.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { Slime } from './slime.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { cast, sprite } from './cast.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { contactTools, weaponArt } from './weapons.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { continuous, projectile } from './attacks.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { travel } from './flight.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { Slime } from './slime.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { cast, sprite } from './cast.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=a29f93a0434690269446add81176ae787e6eede3';
 
 const colors = ['#23efff', '#ff489b'];
 const lightBars = [9, 6, 8, 4, 6, 3, 2];

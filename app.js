@@ -1,14 +1,14 @@
-import { asset, cachedAssets } from './assets.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { beatAt, makeChart, Round } from './rhythm.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { songs } from './songs.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { openMachine, disc } from './machine.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { cast, loadCast, sprite } from './cast.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { loadWeapons } from './weapons.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { languages, selectLanguage } from './i18n.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { AudioPlayer } from './audio.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { Slime } from './slime.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
-import { Field, scaleCanvas } from './field.js?v=cda5f7c2e63d469f7d925999e90e3155cce672c7';
+import { asset, cachedAssets } from './assets.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { beatAt, makeChart, Round } from './rhythm.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { songs } from './songs.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { openMachine, disc } from './machine.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { cast, loadCast, sprite } from './cast.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { loadWeapons } from './weapons.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { languages, selectLanguage } from './i18n.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { AudioPlayer } from './audio.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { Slime } from './slime.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { Field, scaleCanvas } from './field.js?v=a29f93a0434690269446add81176ae787e6eede3';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
