@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
-import { holdWeapons, tapWeapons } from './weapons.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
-import { cast } from './cast.js?v=3d5575c0b786b00f063a0c16065424e7435302c9';
+import { bars } from './hityao.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
+import { holdWeapons, tapWeapons } from './weapons.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
+import { cast } from './cast.js?v=d5919a5c8488261042c6459c5004e8dbb3b40805';
 
 export const monsterLives = 3;
 export const countInBeats = 3;
@@ -46,10 +46,12 @@ export function makeChart(difficulty, beats = Infinity, available, patterns = ba
     for (let slot = 0; slot < pattern.length; slot++) {
       const key = pattern[slot];
       const beat = (bar * pattern.length + slot) * 4 / pattern.length;
-      const length = key === 'L' || key === 'R' ? Number(pattern[slot + 1]) : 0;
+      const action = key.toLowerCase();
+      if (action !== 'l' && action !== 'r' && action !== 'x') continue;
+      const length = key === action ? 0 : Number(pattern[slot + 1]);
       if (beat + length > beats - 2) continue;
       for (let lane = 0; lane < 2; lane++) {
-        if (key !== 'x' && key.toLowerCase() !== 'lr'[lane]) continue;
+        if (action !== 'x' && action !== 'lr'[lane]) continue;
         const monster = monsters[chart.length % monsters.length];
         const weapon = length
           ? holds[holdIndex++ % holds.length]
