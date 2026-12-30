@@ -1,7 +1,7 @@
 export default {
   name: 'Italiano',
   language: 'Lingua',
-  description: 'Segui il ritmo e fai a pezzi 15 mostri creati dall’IA! Due corsie e tre livelli di difficoltà.',
+  description: 'Segui il ritmo e fai a pezzi 19 mostri creati dall’IA! Due corsie e tre livelli di difficoltà.',
   best: 'Record',
   play: 'Gioca',
   difficulty: 'Difficoltà',
@@ -59,6 +59,9 @@ export default {
     axe: 'Ascia', shuriken: 'Shuriken', mace: 'Mazza ferrata', rocket: 'Razzo',
     pan: 'Padella', boomerang: 'Boomerang', chainsaw: 'Motosega', rifle: 'Fucile d’assalto',
     flame: 'Lanciafiamme', tesla: 'Cannone Tesla', laser: 'Laser', drill: 'Trapano',
+    candycane: 'Bastoncino di zucchero', bauble: 'Pallina di Natale',
+    snowgun: 'Cannone sparaneve', sparkler: 'Stellina scintillante',
+    snowball: 'Palla di neve', icemachine: 'Macchina del ghiaccio',
   },
   gallery: 'Slopedia',
   hitMonster: 'Colpisci il mostro',
@@ -125,6 +128,22 @@ export default {
       'IL 99%\nDI NOI\nHA LE OSSA!', 'CHI RESPIRA\nIN MANUALE\nADESSO?',
       'GPT, DIMMI\nCHE NON È\nNIENTE', 'FONTE?\nMIO CUGINO\nÈ MEDICO',
     ],
+    santacam: [
+      'BUON ANNO,\n[NOME QUI]!', 'CHI RIPRENDE\nIL CITOFONO?',
+      'GPT, APRI!\nSONO IO!', 'UN OCCHIO\nSOLO,\nMA IN 4K!',
+    ],
+    carolcat: [
+      'SENZA\nAUTOTUNE\nFACCIO MIAO.', 'CHI LA SENTE\nANCHE\nA FERRAGOSTO?',
+      'GPT, ACCORDA\nIL GATTO!', 'I VICINI\nBUSSANO\nA TEMPO!',
+    ],
+    firegoat: [
+      'CONDIVIDI\nPER 7 ANNI\nDI FORTUNA!', 'MA I SOLDI\nA VOI SONO\nARRIVATI?',
+      'GPT, LEGGIMI\nLE CORNA!', 'ASCENDENTE\nPECORINO.',
+    ],
+    olivier: [
+      'NON MANGIARMI\nDOPO IL 6!', 'GPT, CONTA\nI PISELLI!',
+      'CHI INIZIA\nLA DIETA\nDOMANI?', 'IL MIO NASO\nVALE COME\nVERDURA!',
+    ],
   },
   monsters: {
     banana: ['Bananmiao', '«Sei un gatto o una banana?» «Sì!»'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Mixa dischi per passione. L’affitto lo paga col supplemento per lo sciroppo.'],
     pigeon: ['Piccione Express', 'Il volo in partenza dal davanzale è in ritardo. Rifornimento di briciole in corso.'],
     skull: ['Dottor Lo Sapevi', '«Ecco cosa succede al tuo corpo quando guardi video su cosa succede al tuo corpo.»'],
+    santacam: ['Babbo Citofono', 'Ha installato una telecamera per beccare Babbo Natale. Ha ripreso la sua barba per sei ore.'],
+    carolcat: ['Miaobero', 'È bastata una foto del gatto per farlo cantare. Il condominio ha votato per tornare alla foto.'],
+    firegoat: ['Caproscopo', 'Si è mangiata il tuo oroscopo del 2027. Dice che sapeva di soldi.'],
+    olivier: ['Signor Maionese', 'A Capodanno ci è voluta l’IA per far parlare l’insalata russa. Il 2 gennaio parlava da sola.'],
   },
 };

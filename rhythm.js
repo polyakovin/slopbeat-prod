@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { holdWeapons, tapWeapons } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { cast } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { bars } from './hityao.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { holdWeapons, tapWeapons } from './weapons.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { cast } from './cast.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 export const monsterLives = 3;
 export const countInBeats = 3;
@@ -29,13 +29,15 @@ export function beatAt({ markers, offset, secondsPerBeat }, time) {
   return markers ? interpolate(markers, time, 1, 0) : (time - offset) / secondsPerBeat;
 }
 
-export function makeChart(difficulty, beats = Infinity, available, patterns = bars) {
+export function makeChart(difficulty, beats = Infinity, available, patterns = bars, previousHolds) {
   const { column } = levels[difficulty];
   // Keep global sprite indices even if only a few non-adjacent species are unlocked.
   const monsters = cast.flatMap(({ id }, index) =>
     !available || available.creatures.includes(id) ? [index] : []);
   const taps = tapWeapons.filter(id => !available || available.arsenal.includes(id));
   const holds = holdWeapons.filter(id => !available || available.arsenal.includes(id));
+  // Short charts have fewer holds than the full arsenal. Give unused tools the next turn.
+  if (previousHolds) holds.sort((a, b) => Number(previousHolds.has(a)) - Number(previousHolds.has(b)));
   const chart = [];
   let tapIndex = 0, holdIndex = 0;
   for (const [bar, row] of patterns.entries()) {

@@ -1,14 +1,14 @@
-import { asset, cachedAssets } from './assets.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { beatAt, makeChart, Round } from './rhythm.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { songs } from './songs.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { openMachine, disc } from './machine.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { cast, loadCast, sprite } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { loadWeapons } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { languages, selectLanguage } from './i18n.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { AudioPlayer } from './audio.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { Slime } from './slime.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { Field, scaleCanvas } from './field.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { asset, cachedAssets } from './assets.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { beatAt, makeChart, Round } from './rhythm.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { songs } from './songs.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { openMachine, disc } from './machine.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { cast, loadCast, sprite } from './cast.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { loadWeapons } from './weapons.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { languages, selectLanguage } from './i18n.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { AudioPlayer } from './audio.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { Slime } from './slime.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { Field, scaleCanvas } from './field.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -45,6 +45,7 @@ export const canRefresh = () => state === 'menu' && !dialog.open;
 let round, field, offset, frame, unlocked;
 let currentTime = 0;
 let roundSong;
+let previousHolds;
 let offline = navigator.onLine ? null : await cachedAssets();
 const playable = () => lineup(saved, offline);
 let controlled, releaseStartup, lastSelection;
@@ -391,7 +392,7 @@ async function launch(newRound) {
       roundSong = song;
       const { timing, bars } = songs[song];
       const beats = beatAt(timing, audio.duration);
-      const chart = makeChart(saved.difficulty, beats, available, bars);
+      const chart = makeChart(saved.difficulty, beats, available, bars, previousHolds);
       round = new Round(chart, timing, saved.difficulty, judgement);
       offset = round.startTime;
     }
@@ -463,6 +464,7 @@ async function finish() {
   if (state !== 'playing') return;
   state = 'reward';
   stop();
+  previousHolds = new Set(round.notes.filter(n => n.length).map(n => n.weapon));
   // A music prize selects the next song. Credit the round to the one just played.
   const records = recordsFor(saved, roundSong);
   const record = round.score > (records[saved.difficulty] || 0);

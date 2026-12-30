@@ -1,4 +1,4 @@
-import { creatureFiles, picture } from './assets.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { creatureFiles, picture } from './assets.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 // Mouth anchors are fractions of the idle and hurt sprites, measured from the top left.
 // The spill colours are sampled by eye from each character's ink and highlights.
@@ -18,6 +18,10 @@ export const cast = [
   ['matcha', [0.6, 0.642], [0.694, 0.745], '#c5e51c','#ff1686','#8f33e0'],
   ['pigeon', [0.71, 0.315], [0.781, 0.594], '#ba78ff','#08e0ce','#f42b46'],
   ['skull', [0.409, 0.559], [0.37, 0.688], '#ff53ab','#ffe228','#30e9ff'],
+  ['santacam', [0.674, 0.595], [0.616, 0.781], '#ff163c','#fff3df','#05e9ff'],
+  ['carolcat', [0.706, 0.56], [0.617, 0.739], '#19eb46','#ff2046','#ffe916'],
+  ['firegoat', [0.302, 0.498], [0.356, 0.63], '#ff5a0d','#ffe024','#be24ff'],
+  ['olivier', [0.677, 0.535], [0.597, 0.613], '#fff2b6','#94db0b','#ff8125'],
 ].map(([id, mouth, hurtMouth, ...colors]) => ({ id, mouth, hurtMouth, colors }));
 
 export function loadCast(ids) {

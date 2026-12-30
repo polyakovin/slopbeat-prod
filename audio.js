@@ -1,7 +1,9 @@
-import { asset } from './assets.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { asset } from './assets.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
+// These samples start at impact. Other taps include the launch or swing.
+const impactSounds = new Set(['bomb', 'bauble', 'candycane', 'snowball']);
 
 function load(file) {
   return fetch(asset('audio/' + file)).then(r => {
@@ -193,8 +195,7 @@ export class AudioPlayer {
       }
       if (type === 'hit' && !this.muted) {
         if (note.length) this.effect('smash', .38);
-        // The rocket sample includes its launch. The bomb starts with the explosion.
-        else this.effect(note.weapon, .76, note.weapon === 'bomb' ? travelTime : 0);
+        else this.effect(note.weapon, .76, impactSounds.has(note.weapon) ? travelTime : 0);
       }
     }
   }

@@ -1,7 +1,7 @@
 export default {
   name: 'Deutsch',
   language: 'Sprache',
-  description: 'Mach KI-Müll im Takt platt! Zwei Spuren, 15 Monster und drei Schwierigkeitsstufen.',
+  description: 'Mach KI-Müll im Takt platt! Zwei Spuren, 19 Monster und drei Schwierigkeitsstufen.',
   best: 'Rekord',
   play: 'Spielen',
   difficulty: 'Schwierigkeit',
@@ -59,6 +59,9 @@ export default {
     axe: 'Axt', shuriken: 'Wurfstern', mace: 'Morgenstern', rocket: 'Rakete',
     pan: 'Bratpfanne', boomerang: 'Bumerang', chainsaw: 'Kettensäge', rifle: 'Sturmgewehr',
     flame: 'Flammenwerfer', tesla: 'Teslakanone', laser: 'Laser', drill: 'Bohrer',
+    candycane: 'Zuckerstange', bauble: 'Christbaumkugel',
+    snowgun: 'Schneekanone', sparkler: 'Wunderkerze',
+    snowball: 'Schneeball', icemachine: 'Eiswürfelmaschine',
   },
   gallery: 'Slopädie',
   hitMonster: 'Monster schlagen',
@@ -125,6 +128,22 @@ export default {
       'SCHOCK!\nIN DIR IST\nEIN SKELETT!', 'QUELLE?\nVERTRAU MIR,\nBRUDER.',
       'WER ATMET\n2026 NOCH?', 'GPT, MEIN\nLEBEN IN\nEINEM WORT!',
     ],
+    santacam: [
+      'FROHES NEUES,\n[NAME HIER]!', 'WER FILMT\nDIE KLINGEL?',
+      'GPT, MACH\nDIE TÜR AUF!', 'EIN AUGE.\nTROTZDEM 4K!',
+    ],
+    carolcat: [
+      'OHNE\nAUTOTUNE?\nMIAU.', 'WER HÖRT DAS\nNOCH IM MÄRZ?',
+      'GPT, STIMM\nDIE KATZE!', 'DIE NACHBARN\nKLOPFEN\nIM TAKT!',
+    ],
+    firegoat: [
+      'TEIL MICH\nFÜR 7 JAHRE\nGLÜCK!', 'GELD KOMMT!\nVERSAND 9,99',
+      'GPT, MACH\nMICH ZUM\nSTERNZEICHEN!', 'WER IST AUCH\nASZENDENT\nZIEGE?',
+    ],
+    olivier: [
+      'NICHT NACH\nSECHS ESSEN!\n6. JANUAR.', 'GPT, ZÄHL\nDIE ERBSEN!',
+      'AB MORGEN\nDIÄT!\nWER NOCH?', 'DIE NASE\nIST GEMÜSE!',
+    ],
   },
   monsters: {
     banana: ['Miaunane', '„Bist du eine Katze oder eine Banane?“ „Ja.“'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Legt am Wochenende auf. Die Miete zahlt der Aufpreis für Sirup.'],
     pigeon: ['Taubair', 'Der Abflug von der Fensterbank verzögert sich. Wir tanken noch Hirse.'],
     skull: ['Dr. Besserwisser', '„Das passiert mit deinem Körper, wenn du Videos darüber schaust, was mit deinem Körper passiert.“'],
+    santacam: ['Klingel-Klaus', 'Wollte den Weihnachtsmann auf frischer Tat ertappen. Hat sich selbst gefilmt.'],
+    carolcat: ['Miaunachtsbaum', 'Ein Katzenfoto hochgeladen. Jetzt singt der Baum und die Nachbarn ziehen aus.'],
+    firegoat: ['Glücksmäh', 'Hat dein Horoskop für 2027 gefressen. Laut eigener Aussage schmeckt es nach Geld.'],
+    olivier: ['Mayo-Manni', 'An Silvester brauchte der Kartoffelsalat noch KI zum Reden. Seit dem 2. Januar spricht er von allein.'],
   },
 };

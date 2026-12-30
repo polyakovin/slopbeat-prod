@@ -1,11 +1,12 @@
-import { flight } from './flight.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { sprite } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { weaponArt } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { flight } from './flight.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { sprite } from './cast.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { contactTools, weaponArt } from './weapons.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 const gold = '#ffe732';
 const white = '#fffee4';
 const tau = Math.PI * 2;
 const riflePeriod = .075;
+const icePeriod = .115;
 
 function line(ctx, x1, y1, x2, y2, width, color) {
   ctx.beginPath();
@@ -27,6 +28,31 @@ function sparks(ctx, x, time, color) {
   ctx.restore();
 }
 
+// Reuse the same bevels for every cube in the stream.
+const cubeOutline = new Path2D('M0 -10 L9 -6 V5 L0 10 L-9 5 V-6 Z');
+const cubeSides = new Path2D('M-9 -6 L0 -2 L9 -6 V5 L0 10 L-9 5 Z');
+const cubeShade = new Path2D('M0 -2 L9 -6 V5 L0 10 Z');
+
+function iceCube(ctx, x, angle) {
+  ctx.save();
+  ctx.translate(x, 0);
+  ctx.rotate(angle);
+  ctx.scale(.0135, .0135);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#10124b';
+  ctx.stroke(cubeOutline);
+  ctx.fillStyle = '#bdfffd';
+  ctx.fill(cubeOutline);
+  ctx.fillStyle = '#35deff';
+  ctx.fill(cubeSides);
+  ctx.fillStyle = '#527aff';
+  ctx.fill(cubeShade);
+  line(ctx, -9, -6, 0, -2, 1.5, white);
+  line(ctx, 0, -2, 9, -6, 1.5, white);
+  line(ctx, -6.5, 2, -4, -.5, 1.6, white);
+  ctx.restore();
+}
+
 // Work in weapon diameters, with the positive X axis aimed at the monster.
 function stream(ctx, id, start, end, time) {
   if (end <= start) return;
@@ -37,6 +63,25 @@ function stream(ctx, id, start, end, time) {
       line(ctx, x, 0, Math.min(end, x + .29), 0, .058, white);
     }
     sparks(ctx, start, time, gold);
+  } else if (id === 'icemachine') {
+    // Keep each cube and its streak together as it spins out of the chute.
+    const phase = time / icePeriod % 1;
+    for (let x = start + .83 * phase; x < end; x += .83) {
+      line(ctx, Math.max(start, x - .4), 0, x, 0, .07, '#93eaffb0');
+      iceCube(ctx, x, (x - start) * 1.85);
+    }
+  } else if (id === 'snowgun') {
+    line(ctx, start, 0, end, 0, .24, '#52eaff66');
+    // Fan the snow out from the muzzle. Keep the flakes on their paths across frames.
+    for (let i = 0; i < 34; i++) {
+      const t = (time * 3 + i * .37) % 1;
+      const x = start + (end - start) * t;
+      const y = (.045 + .24 * t) * Math.sin(i * 14 + t * 2);
+      ctx.beginPath();
+      ctx.arc(x, y, .04 + .018 * (i % 3), 0, tau);
+      ctx.fillStyle = i % 3 ? '#efffff' : '#6beaff';
+      ctx.fill();
+    }
   } else if (id === 'tesla') {
     ctx.beginPath();
     ctx.moveTo(start, 0);
@@ -107,9 +152,53 @@ function explosion(ctx, age) {
   ctx.restore();
 }
 
+function snowBurst(ctx, age) {
+  const t = Math.min(1, age / .18);
+  ctx.save();
+  ctx.globalAlpha = 1 - t * t;
+  ctx.translate(0, .48 * t * t);
+  // A dense puff breaks into clumps and fine powder.
+  for (let i = 0; i < 26; i++) {
+    const r = .08 + (1.14 + .51 * Math.sin(i * 17)) * t;
+    ctx.rotate(tau / 26);
+    ctx.beginPath();
+    ctx.arc(r, 0, (i % 3 ? .055 : .16) * (1 - .72 * t), 0, tau);
+    ctx.fillStyle = i % 2 ? '#f5ffff' : '#95e9ff';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function shatter(ctx, age) {
+  const t = Math.min(1, age / .18);
+  const colors = ['#ff1554', gold, '#ff84ae', '#27f7cc'];
+  ctx.save();
+  ctx.globalAlpha = 1 - t ** 2;
+  ctx.translate(0, .37 * t ** 2);
+  for (let i = 0; i < 14; i++) {
+    ctx.rotate(tau / 14);
+    ctx.save();
+    ctx.translate(.23 + (1.2 + .36 * Math.sin(2 * i)) * t, 0);
+    ctx.rotate(i + 5 * t);
+    ctx.beginPath();
+    ctx.moveTo(-.12, -.08);
+    ctx.lineTo(.14, 0);
+    ctx.lineTo(-.08, .1);
+    ctx.closePath();
+    ctx.strokeStyle = '#200b36';
+    ctx.lineWidth = .045;
+    ctx.stroke();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function trail(ctx, note, from, to, size, t) {
   const hot = note.weapon === 'rocket' || note.weapon === 'bomb';
-  const tint = hot ? '#ff6416' : note.weapon === 'boomerang' ? '#10ffdb' : '#69ecff';
+  const tint = hot ? '#ff6416' : note.weapon === 'boomerang' ? '#10ffdb'
+    : note.weapon === 'candycane' ? '#ff1554' : '#69ecff';
   const span = Math.min(t, hot ? .36 : .25);
   let prev = flight(note, from, to, size, t - span);
   for (let i = 1; i <= 12; i++) {
@@ -136,7 +225,8 @@ export function projectile(ctx, effect, from, to, size, time) {
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
   if (!still && age < 0) trail(ctx, note, from, to, size, t);
-  if (age < 0 || (!explosive && !returning && age < .105)) {
+  const recoils = !explosive && !returning && id !== 'bauble' && id !== 'snowball';
+  if (age < 0 || (recoils && age < .105)) {
     const recoil = still || age < 0 ? 0 : age / .105;
     const bounce = id === 'glove' ? .87 : id === 'sword' ? 0 : .29;
     ctx.globalAlpha = 1 - recoil ** 2;
@@ -147,6 +237,8 @@ export function projectile(ctx, effect, from, to, size, time) {
     ctx.scale(size, size);
     ctx.globalAlpha = 1;
     if (explosive) explosion(ctx, still ? .04 : age);
+    else if (id === 'bauble') shatter(ctx, still ? .055 : age);
+    else if (id === 'snowball') snowBurst(ctx, still ? .065 : age);
     else if (!still && age < .095) {
       // Short, directional impact rays. The boomerang strikes the back of the head.
       const p = age / .095;
@@ -159,7 +251,7 @@ export function projectile(ctx, effect, from, to, size, time) {
       }
     }
     ctx.globalAlpha = Math.max(0, 1 - age / .15);
-    sparks(ctx, 0, still ? 0 : age, gold);
+    sparks(ctx, 0, still ? 0 : age, id === 'snowball' ? '#63eaff' : gold);
   }
   ctx.restore();
 }
@@ -167,7 +259,7 @@ export function projectile(ctx, effect, from, to, size, time) {
 export function continuous(ctx, effect, from, to, size, ring, time) {
   const { note, at, contact, still } = effect;
   const id = note.weapon;
-  const tool = id === 'chainsaw' || id === 'drill';
+  const tool = contactTools.includes(id);
   const facing = note.lane ? -1 : 1;
   const age = still ? 0 : time - at;
   const t = still ? 1 : Math.min(1, age / (contact - at));
@@ -190,15 +282,27 @@ export function continuous(ctx, effect, from, to, size, ring, time) {
   ctx.scale(facing, 1);
   ctx.rotate(angle);
   ctx.scale(width, width);
-  if (tool) {
+  if (id === 'sparkler') {
+    // Its lit tip sits just above the grip, a sixth of the sprite ahead of centre.
+    sprite(ctx, weaponArt[id], 0, 0, 1, turn - angle);
+    if (time >= contact) {
+      ctx.translate(.17, 0);
+      ctx.scale(1.45, 1.45);
+      sparks(ctx, 0, age, '#ff9600');
+      ctx.rotate(tau / 22);
+      sparks(ctx, 0, age + .08, gold);
+    }
+  } else if (tool) {
     const buzz = .04 * Math.sin(age * 106);
     const swing = id === 'chainsaw' ? .15 * Math.sin(age * 22) : 0;
     sprite(ctx, weaponArt[id], buzz, buzz * .53, 1, turn - angle + swing);
   } else {
-    const kick = id === 'rifle' && !still ? -.095 * (1 - age / riflePeriod % 1) * lift : 0;
+    const period = id === 'rifle' ? riflePeriod : id === 'icemachine' ? icePeriod : 0;
+    const kick = period && !still ? -.095 * (1 - age / period % 1) * lift : 0;
     stream(ctx, id, .49 + kick, distance * (t - .2) / .8, age);
     sprite(ctx, weaponArt[id], kick, 0, 1, turn - angle);
   }
-  if (time >= contact) sparks(ctx, distance, age, id === 'tesla' ? '#1fffff' : gold);
+  const cold = id === 'tesla' || id === 'snowgun' || id === 'icemachine';
+  if (time >= contact && id !== 'sparkler') sparks(ctx, distance, age, cold ? '#1fffff' : gold);
   ctx.restore();
 }

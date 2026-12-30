@@ -1,7 +1,7 @@
 export default {
   name: 'Português (Portugal)',
   language: 'Idioma',
-  description: 'Segue o ritmo e esmaga 15 monstros criados por IA! Duas pistas e três níveis de dificuldade.',
+  description: 'Segue o ritmo e esmaga 19 monstros criados por IA! Duas pistas e três níveis de dificuldade.',
   best: 'Recorde',
   play: 'Jogar',
   difficulty: 'Dificuldade',
@@ -59,6 +59,9 @@ export default {
     axe: 'Machado', shuriken: 'Shuriken', mace: 'Maça', rocket: 'Foguete',
     pan: 'Frigideira', boomerang: 'Bumerangue', chainsaw: 'Motosserra', rifle: 'Espingarda de assalto',
     flame: 'Lança-chamas', tesla: 'Canhão Tesla', laser: 'Laser', drill: 'Berbequim',
+    candycane: 'Bengala de açúcar', bauble: 'Bola de Natal',
+    snowgun: 'Canhão de neve', sparkler: 'Estrelinha',
+    snowball: 'Bola de neve', icemachine: 'Máquina de gelo',
   },
   gallery: 'Slopédia',
   hitMonster: 'Bater no monstro',
@@ -125,6 +128,22 @@ export default {
       '99%\nDAS PESSOAS\nTÊM OSSOS!', 'AGORA ESTOU\nA RESPIRAR\nEM MANUAL',
       'GPT, DIZ-ME\nQUE NÃO É\nNADA', 'FONTE:\nO MEU PRIMO\nÉ MÉDICO',
     ],
+    santacam: [
+      'BOM ANO,\n[NOME AQUI]!', 'QUEM FILMOU\nA CAMPAINHA?',
+      'GPT, ABRE!\nSOU EU!', 'SÓ UM OLHO,\nMAS EM 4K!',
+    ],
+    carolcat: [
+      'SEM AUTOTUNE\nSÓ MIO.', 'MAIS ALGUÉM\nA OUVIR ISTO\nEM AGOSTO?',
+      'GPT, AFINA\nO GATO!', 'O VIZINHO\nBATE À PORTA\nAO COMPASSO!',
+    ],
+    firegoat: [
+      'PARTILHA E\nFICA RICO!', 'E O DINHEIRO,\nJÁ CHEGOU\nA ALGUÉM?',
+      'GPT, LÊ-ME\nOS CORNOS!', 'ASCENDENTE\nEM QUEIJO.',
+    ],
+    olivier: [
+      'NÃO ME COMAS\nDEPOIS\nDOS REIS!', 'GPT, TIRA A\nMAIONESE.\nSÓ DA FOTO!',
+      'QUEM COMEÇA\nA DIETA\nAMANHÃ?', 'AINDA SOBROU\nSALADA RUSSA?',
+    ],
   },
   monsters: {
     banana: ['Bananamiau', '«És um gato ou uma banana?» «Sou.»'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Mistura músicas por gosto. Paga a renda com o extra que cobra pelo xarope.'],
     pigeon: ['Aeropombo', 'O voo com partida do parapeito está atrasado. Estamos a abastecer com milho.'],
     skull: ['Doutor Sabias Que', '«Eis o que acontece ao teu corpo quando vês vídeos sobre o que acontece ao teu corpo.»'],
+    santacam: ['Pai Natal em HD', 'Pôs uma câmara à porta para apanhar o Pai Natal em flagrante. Filmou a própria barba a noite toda.'],
+    carolcat: ['Pinheiro Miau', 'Bastou uma foto do gato para o pôr a cantar. Os vizinhos preferiam a foto.'],
+    firegoat: ['Cabra da Sorte', 'Comeu o teu horóscopo de 2027. Diz que sabia a dinheiro.'],
+    olivier: ['Zé Maionese', 'Na passagem de ano foi preciso usar IA para pôr a salada russa a falar. No dia 2 já falava sozinha.'],
   },
 };

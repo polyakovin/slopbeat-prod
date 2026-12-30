@@ -1,7 +1,7 @@
 export default {
   name: 'Bahasa Indonesia',
   language: 'Bahasa',
-  description: 'Hajar monster buatan AI sesuai irama! Ada dua jalur, 15 monster, dan tiga tingkat kesulitan.',
+  description: 'Hajar monster buatan AI sesuai irama! Ada dua jalur, 19 monster, dan tiga tingkat kesulitan.',
   best: 'Rekor',
   play: 'Main',
   difficulty: 'Tingkat kesulitan',
@@ -59,6 +59,9 @@ export default {
     axe: 'Kapak', shuriken: 'Shuriken', mace: 'Gada', rocket: 'Roket',
     pan: 'Wajan', boomerang: 'Bumerang', chainsaw: 'Gergaji mesin', rifle: 'Senapan serbu',
     flame: 'Penyembur api', tesla: 'Meriam Tesla', laser: 'Laser', drill: 'Bor',
+    candycane: 'Tongkat permen', bauble: 'Bola Natal',
+    snowgun: 'Meriam salju', sparkler: 'Kembang api stik',
+    snowball: 'Bola salju', icemachine: 'Mesin es batu',
   },
   gallery: 'Slopedia',
   hitMonster: 'Pukul monster',
@@ -125,6 +128,22 @@ export default {
       'GEGER!\nADA TULANG\nDI BADAN!', 'MANA TIM\nRANGKUM?',
       'TANYA DULU\nTULANGNYA!', 'GPT,\nRINGKAS JADI\n3 KATA.',
     ],
+    santacam: [
+      'TAHUN BARU,\nNAMA MASIH\n[ISI NAMA]!', 'YANG REKAM\nCCTV SIAPA?',
+      'GPT, BUKAIN\nPINTU DONG!', 'MATA SATU,\nKUALITAS 4K!',
+    ],
+    carolcat: [
+      'AUTOTUNE\nMATI, TINGGAL\nMEONG.', 'MASIH DENGER\nINI BULAN\nJULI JUGA?',
+      'GPT, SETEL\nNADA KUCING!', 'TETANGGA\nGEDOR PINTU\nSESUAI IRAMA!',
+    ],
+    firegoat: [
+      'SEBAR KE\n7 GRUP BIAR\nAUTO KAYA!', 'DUITNYA UDAH\nMASUK BELUM,\nGUYS?',
+      'GPT, BACA\nGARIS TANDUK!', 'SHIO AKU\nSATE KAMBING.',
+    ],
+    olivier: [
+      'JANGAN MAKAN\nAKU LEWAT\nTANGGAL 6!', 'GPT, HAPUS\nMAYONESNYA.\nDI FOTO AJA!',
+      'TIM DIET\nMULAI BESOK\nMANA NIH?', 'HIDUNGKU\nITUNGANNYA\nSAYUR, KAN?',
+    ],
   },
   monsters: {
     banana: ['Pisang Meong', '“Kamu kucing apa pisang?” “Iya.”'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Ngeracik musik buat hobi. Uang kosnya dari pelanggan yang bilang, “Tambah sirup, Kak.”'],
     pigeon: ['Merpati Jet', 'Penerbangan dari ambang jendela tertunda. Pilot masih mengisi tangki dengan biji jagung.'],
     skull: ['Dokter Serba Tahu', '“Ini yang terjadi pada tubuhmu kalau kamu nonton video tentang apa yang terjadi pada tubuhmu.”'],
+    santacam: ['Sinterklas CCTV', 'Pasang kamera buat menangkap basah Sinterklas. Dapat rekaman janggut sendiri selama enam jam.'],
+    carolcat: ['Cemara Meong', 'Cuma modal satu foto, si meong langsung bisa nyanyi. Tetangga minta balikin jadi foto aja.'],
+    firegoat: ['Kambing Hoki', 'Ramalan shio kamu buat 2027 sudah dia makan. Katanya sih rasanya kayak duit.'],
+    olivier: ['Bang Mayo', 'Pas malam tahun baru, salad kentang ini butuh AI buat ngomong. Tanggal 2 Januari udah bisa ngomong sendiri.'],
   },
 };

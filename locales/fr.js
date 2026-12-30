@@ -1,7 +1,7 @@
 export default {
   name: 'Français',
   language: 'Langue',
-  description: 'Défoule-toi sur les horreurs de l’IA en rythme ! Deux pistes, 15 monstres et trois niveaux de difficulté.',
+  description: 'Défoule-toi sur les horreurs de l’IA en rythme ! Deux pistes, 19 monstres et trois niveaux de difficulté.',
   best: 'Record',
   play: 'Jouer',
   difficulty: 'Difficulté',
@@ -59,6 +59,9 @@ export default {
     axe: 'Hache', shuriken: 'Shuriken', mace: 'Masse d’armes', rocket: 'Roquette',
     pan: 'Poêle', boomerang: 'Boomerang', chainsaw: 'Tronçonneuse', rifle: 'Fusil d’assaut',
     flame: 'Lance-flammes', tesla: 'Canon Tesla', laser: 'Laser', drill: 'Perceuse',
+    candycane: 'Sucre d’orge', bauble: 'Boule de Noël',
+    snowgun: 'Canon à neige', sparkler: 'Cierge magique',
+    snowball: 'Boule de neige', icemachine: 'Machine à glaçons',
   },
   gallery: 'Slopédie',
   hitMonster: 'Frapper le monstre',
@@ -125,6 +128,22 @@ export default {
       '99 %\nDES GENS\nONT DES OS !', 'QUI RESPIRE\nEN MANUEL\nLÀ ?',
       'GPT, DIS-MOI\nQUE C’EST\nRIEN', 'SOURCE ?\nMON PETIT\nDOIGT',
     ],
+    santacam: [
+      'BONNE ANNÉE,\n[PRÉNOM] !', 'QUI FILME\nLA SONNETTE ?',
+      'GPT,\nOUVRE-MOI !', 'UN SEUL ŒIL,\nMAIS EN 4K !',
+    ],
+    carolcat: [
+      'SANS\nAUTOTUNE,\nÇA MIAULE.', 'QUI ÉCOUTE\nENCORE ÇA\nEN JUILLET ?',
+      'GPT, ACCORDE\nLE CHAT !', 'LES VOISINS\nTAPENT\nEN RYTHME !',
+    ],
+    firegoat: [
+      'PARTAGE\nPOUR 7 ANS\nDE CHANCE !', 'ET MES SOUS,\nILS SONT OÙ ?',
+      'GPT, LIS\nDANS MES\nCORNES !', 'ASCENDANT\nFROMAGE.',
+    ],
+    olivier: [
+      'APRÈS LE 6,\nOUBLIE-MOI !', 'GPT, COMPTE\nMES PETITS\nPOIS !',
+      'QUI COMMENCE\nSON RÉGIME\nDEMAIN ?', 'MON NEZ\nCOMPTE POUR\nUN LÉGUME !',
+    ],
   },
   monsters: {
     banana: ['Chabanane', '« T’es un chat ou une banane ? » « Oui. »'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Elle mixe pour le plaisir. C’est le supplément sirop qui paie le loyer.'],
     pigeon: ['Air Pigeon', 'Départ du rebord de fenêtre retardé. On refait le plein de graines.'],
     skull: ['Dr Le Saviez-vous', '« Voici ce qui arrive à ton corps quand tu regardes des vidéos sur ce qui arrive à ton corps. »'],
+    santacam: ['Père Sonnette', 'Il a posé une caméra pour surprendre le père Noël. Il a filmé sa barbe toute la nuit.'],
+    carolcat: ['Miaou de Noël', 'Une photo du chat et le voilà qui chante. Les voisins cotisent déjà pour le faire taire.'],
+    firegoat: ['Chèvrescope', 'Elle a mangé ton horoscope de 2027. Apparemment, ça avait un goût de billet de cinquante.'],
+    olivier: ['Olivier Mayo', 'Le soir du réveillon, il a fallu une IA pour faire parler la salade. Le 2 janvier, elle parlait toute seule.'],
   },
 };

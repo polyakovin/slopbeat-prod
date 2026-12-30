@@ -2,7 +2,9 @@
 export const travel = {
   hammer: .24, glove: .19, sword: .215, bomb: .325, axe: .26,
   shuriken: .205, mace: .26, rocket: .3, pan: .235, boomerang: .4,
+  candycane: .235, bauble: .3, snowball: .215,
   chainsaw: .135, drill: .12, rifle: .085, flame: .095, tesla: .07, laser: .065,
+  snowgun: .09, sparkler: .12, icemachine: .13,
 };
 
 const pi = Math.PI;
@@ -22,6 +24,19 @@ export function flight(note, from, to, size, t) {
   let turn = direction + pi / 4, scale = 1;
 
   switch (id) {
+    case 'snowball':
+      // A quick, shallow throw with backspin, shrinking into the distance.
+      x += side * Math.min(size * .34, room - size * .5) * arc;
+      y += dy * .16 * arc;
+      turn = -side * 2 * pi * t;
+      scale = 1 - .36 * t;
+      break;
+    case 'bauble':
+      x -= side * size * .35 * arc;
+      y += dy * .43 * arc;
+      turn = side * 2 * pi * t;
+      scale = 1 - .12 * arc;
+      break;
     case 'bomb':
       x += side * Math.min(size * .81, room - size * .5) * arc;
       y += dy * .57 * arc;
@@ -72,7 +87,7 @@ export function flight(note, from, to, size, t) {
     default: {
       // Heavy weapons wind back, then the head swings through the grip.
       const reach = id === 'mace' ? .93 : id === 'pan' ? .56 : .76;
-      const swing = t ** 1.6;
+      const swing = t ** (id === 'candycane' ? 2 : 1.6);
       x = from.x + dx * swing + side * Math.min(reach * size, room - size * .64) * arc;
       y = from.y + dy * swing;
       turn += side * (1.56 * arc - (id === 'hammer' ? 1 : .4) * swing);

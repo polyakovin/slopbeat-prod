@@ -1,7 +1,7 @@
 export default {
   name: 'Español',
   language: 'Idioma',
-  description: '¡Sigue el ritmo y aplasta a 15 monstruos creados por IA! Dos carriles y tres niveles de dificultad.',
+  description: '¡Sigue el ritmo y aplasta a 19 monstruos creados por IA! Dos carriles y tres niveles de dificultad.',
   best: 'Récord',
   play: 'Jugar',
   difficulty: 'Dificultad',
@@ -59,6 +59,9 @@ export default {
     axe: 'Hacha', shuriken: 'Shuriken', mace: 'Maza', rocket: 'Cohete',
     pan: 'Sartén', boomerang: 'Bumerán', chainsaw: 'Motosierra', rifle: 'Fusil de asalto',
     flame: 'Lanzallamas', tesla: 'Cañón Tesla', laser: 'Láser', drill: 'Taladro',
+    candycane: 'Bastón de caramelo', bauble: 'Bola de Navidad',
+    snowgun: 'Cañón de nieve', sparkler: 'Bengala',
+    snowball: 'Bola de nieve', icemachine: 'Máquina de hielo',
   },
   gallery: 'Slopedia',
   hitMonster: 'Golpear al monstruo',
@@ -125,6 +128,22 @@ export default {
       '¡EL 99%\nTIENE\nHUESOS!', '¿ALGUIEN\nMÁS RESPIRA\nEN MANUAL?',
       'GPT, DIME\nQUE NO ES\nNADA', 'FUENTE:\nMIS HUESOS',
     ],
+    santacam: [
+      '¡FELIZ AÑO,\n[TU NOMBRE]!', '¿QUIÉN GRABA\nAL TIMBRE?',
+      'GPT, ÁBREME.\nSOY YO.', '¡UN SOLO OJO\nY GRABO\nEN 4K!',
+    ],
+    carolcat: [
+      '¿ESTO\nSIN AUTOTUNE\nCÓMO SUENA?', '¡MI VECINO\nLE DIO\nA REPORTAR!',
+      'GPT, AFINA\nAL GATO.', '¿QUIÉN MÁS\nOYE ESTO\nEN JULIO?',
+    ],
+    firegoat: [
+      '¡COMPARTE Y\nSERÁS RICO!', '¿A ALGUIEN\nYA LE LLEGÓ\nEL DINERO?',
+      'GPT, BORRA\nMIS DEUDAS.', '¿MI SIGNO?\n¡CAPRIQUESO!',
+    ],
+    olivier: [
+      '¡NO ME COMAS\nDESPUÉS\nDEL DÍA 6!', 'GPT, QUITA\nLA MAYONESA.\n¡DE LA FOTO!',
+      '¿QUIÉN MÁS\nEMPIEZA LA\nDIETA MAÑANA?', '¡MI NARIZ\nCUENTA COMO\nVERDURA!',
+    ],
   },
   monsters: {
     banana: ['Bananamiau', '«¿Eres un gato o una banana?» «Sí».'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Mezcla música por pasión. El alquiler lo paga cobrando extra por el jarabe.'],
     pigeon: ['Palomair', 'Se retrasa la salida desde la ventana. Estamos cargando alpiste.'],
     skull: ['Doctor Curioso', '«Esto le pasa a tu cuerpo cuando ves videos sobre lo que le pasa a tu cuerpo».'],
+    santacam: ['Papá Timbre', 'Puso una cámara para atrapar a Papá Noel. Ya tiene tres horas de su propia barba.'],
+    carolcat: ['Miaurbolito', 'Subiste una foto del gato y ahora canta villancicos. Los vecinos ya buscan otro piso.'],
+    firegoat: ['Cabróscopo', 'Se comió tu horóscopo de 2027. Dice que sabía a dinero.'],
+    olivier: ['Ensaladín', 'En Nochevieja hizo falta una IA para que hablara la ensaladilla. El 2 de enero ya hablaba sola.'],
   },
 };

@@ -1,10 +1,10 @@
-import { weaponArt } from './weapons.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { continuous, projectile } from './attacks.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { travel } from './flight.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { Slime } from './slime.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { cast, sprite } from './cast.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
-import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=dfed3c871736926f41fd7b5759441d88d17ba06e';
+import { contactTools, weaponArt } from './weapons.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { continuous, projectile } from './attacks.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { travel } from './flight.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { countInBeats, monsterLives, timeAt } from './rhythm.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { Slime } from './slime.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { cast, sprite } from './cast.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
+import { drawBubble, mouthPosition, nextShout, shoutBeats } from './bubble.js?v=f2722a6cf800513893dde228b747ac20782c8aae';
 
 const colors = ['#23efff', '#ff489b'];
 const lightBars = [9, 6, 8, 4, 6, 3, 2];
@@ -374,7 +374,6 @@ export class Field {
         hurt ? monster.hurtMouth : monster.mouth);
     }
     slime.draw(ctx, time, true, floor);
-    this.shout(round, beat, hits.length > 0, speaker, mouth);
     for (const hit of hits) {
       if (!hit.note.length && !behind(hit)) drawShot(hit);
     }
@@ -384,6 +383,8 @@ export class Field {
       const ring = { x: this.x[hold.lane], y: this.target, margin: this.x[0] };
       continuous(ctx, hold, from, pos, size, ring, time);
     }
+    // Keep the line readable even when a sparkler is held beside the mouth.
+    this.shout(round, beat, hits.length > 0, speaker, mouth);
     for (const meter of meters) {
       hearts(ctx, meter.x, meter.y, Math.min(this.height * .035, this.width * .07), meter.lives);
     }
@@ -564,7 +565,7 @@ export class Field {
     for (const { note, contact } of holds) {
       const cx = x[note.lane];
       // A contact tool leaves a small control icon after it reaches the monster.
-      if (time >= contact && (note.weapon === 'chainsaw' || note.weapon === 'drill')) {
+      if (time >= contact && contactTools.includes(note.weapon)) {
         ctx.globalAlpha = .65;
         weaponIcon(ctx, note, cx, target, size * .56);
         ctx.globalAlpha = 1;

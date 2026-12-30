@@ -1,7 +1,7 @@
 export default {
   name: 'Português (Brasil)',
   language: 'Idioma',
-  description: 'Entre no ritmo e detone 15 monstros criados por IA! Duas pistas e três níveis de dificuldade.',
+  description: 'Entre no ritmo e detone 19 monstros criados por IA! Duas pistas e três níveis de dificuldade.',
   best: 'Recorde',
   play: 'Jogar',
   difficulty: 'Dificuldade',
@@ -59,6 +59,9 @@ export default {
     axe: 'Machado', shuriken: 'Shuriken', mace: 'Maça', rocket: 'Foguete',
     pan: 'Frigideira', boomerang: 'Bumerangue', chainsaw: 'Motosserra', rifle: 'Fuzil de assalto',
     flame: 'Lança-chamas', tesla: 'Canhão Tesla', laser: 'Laser', drill: 'Furadeira',
+    candycane: 'Bengala de doce', bauble: 'Bola de Natal',
+    snowgun: 'Canhão de neve', sparkler: 'Vela estrelinha',
+    snowball: 'Bola de neve', icemachine: 'Máquina de gelo',
   },
   gallery: 'Slopédia',
   hitMonster: 'Bater no monstro',
@@ -125,6 +128,22 @@ export default {
       '99%\nDAS PESSOAS\nTÊM OSSOS!', 'RESPIRAÇÃO\nNO MANUAL\nAGORA',
       'GPT, FALA\nQUE NÃO É\nNADA', 'FONTE:\nVOZES DA\nMINHA CABEÇA',
     ],
+    santacam: [
+      'FELIZ ANO\nNOVO,\n[SEU NOME]!', 'QUEM FILMOU\nA CAMPAINHA?',
+      'GPT, LIBERA\nA PORTARIA!', 'UM OLHO SÓ\nE GRAVO\nEM 4K!',
+    ],
+    carolcat: [
+      'SEM AUTOTUNE\nÉ SÓ MIAU.', 'MAIS ALGUÉM\nOUVINDO ISSO\nNO CARNAVAL?',
+      'GPT, AFINA\nO GATO AÍ!', 'O VIZINHO\nBATE NA PORTA\nNO RITMO!',
+    ],
+    firegoat: [
+      'REPASSE PRA\n7 GRUPOS E\nFIQUE RICO!', 'O PIX DE\nVOCÊS JÁ\nCAIU?',
+      'GPT, LÊ MEU\nCHIFRE AÍ!', 'ASCENDENTE\nEM QUEIJO.',
+    ],
+    olivier: [
+      'NÃO ME COMA\nDEPOIS DO\nDIA 6!', 'GPT, TIRA\nA MAIONESE.\nSÓ DA FOTO!',
+      'QUEM COMEÇA\nA DIETA\nAMANHÃ?', 'UVA-PASSA?\nAÍ JÁ É\nPOLÊMICA!',
+    ],
   },
   monsters: {
     banana: ['Bananamiau', '“Você é um gato ou uma banana?” “Sou.”'],
@@ -142,5 +161,9 @@ export default {
     matcha: ['DJ Matcha', 'Faz remix por amor. Paga o aluguel cobrando a mais pelo xarope.'],
     pigeon: ['Aeropombo', 'O voo da janela vai atrasar. Estamos abastecendo com milho.'],
     skull: ['Doutor Você Sabia', '“Olha o que acontece com o seu corpo quando você vê vídeos sobre o que acontece com o seu corpo.”'],
+    santacam: ['Papai Noel em HD', 'Botou uma câmera na campainha pra flagrar o Papai Noel. Gravou seis horas da própria barba.'],
+    carolcat: ['Pinheirinho Miau', 'Uma foto e o gato já tá cantando na ceia. O condomínio inteiro quer o botão de mudo.'],
+    firegoat: ['Cabra da Sorte', 'Comeu seu horóscopo de 2027. Disse que tinha gosto de dinheiro.'],
+    olivier: ['Zé Maionese', 'Na virada, só com IA pra fazer a salada de maionese falar. Dia 2 ela já falava sozinha.'],
   },
 };

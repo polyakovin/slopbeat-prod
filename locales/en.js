@@ -1,7 +1,7 @@
 export default {
   name: 'English',
   language: 'Language',
-  description: 'Smash AI slop to the beat! Tap to swing a hammer, hold to rev a chainsaw and unlock all 16 weapons. Yes, even the frying pan.',
+  description: 'Smash AI slop to the beat! Tap to swing a hammer, hold to rev a chainsaw and unlock all 22 weapons. Yes, even the frying pan.',
   best: 'Best',
   play: 'Play',
   difficulty: 'Difficulty',
@@ -59,6 +59,8 @@ export default {
     axe: 'Axe', shuriken: 'Shuriken', mace: 'Mace', rocket: 'Rocket',
     pan: 'Frying pan', boomerang: 'Boomerang', chainsaw: 'Chainsaw', rifle: 'Assault rifle',
     flame: 'Flamethrower', tesla: 'Tesla gun', laser: 'Laser', drill: 'Drill',
+    candycane: 'Candy cane', bauble: 'Bauble', snowgun: 'Snow cannon', sparkler: 'Sparkler',
+    snowball: 'Snowball', icemachine: 'Ice machine',
   },
   gallery: 'Slopedia',
   hitMonster: 'Hit the monster',
@@ -125,6 +127,22 @@ export default {
       'BREAKING!\nYOUR HEAD\nHAS BONES!', 'WHO’S STILL\nBREATHING\nIN 2026?',
       'SOURCE?\nTRUST ME\nBRO.', 'GPT, SUM UP\nMY LIFE IN\nONE WORD.',
     ],
+    santacam: [
+      'HO HO HO,\n[NAME HERE]!', 'WHO FILMED\nTHE DOORBELL\nTHEN?',
+      'GROK, ERASE\nTHE LOGO ON\nMY BEARD.', 'MOTION ALERT!\nIT’S ME.\nI MOVED.',
+    ],
+    carolcat: [
+      'ONE PHOTO.\nNINE LIVES.\nTEN ALBUMS.', 'ANYONE ELSE’S\nCAT SINGING\nALONG?',
+      'GPT, REMOVE\nAUTOTUNE.\nUNDO! UNDO!', '3 AM AND THE\nWHOLE BLOCK\nIS UP!',
+    ],
+    firegoat: [
+      'TYPE BAA\nTO CLAIM\nYOUR CASH!', 'WHO’S HERE\nIN 2027?',
+      'GROK, AM I A\nCAPRICORN OR\nJUST A GOAT?', 'SEND ME TO\nFIVE FRIENDS\nWITH LAWNS.',
+    ],
+    olivier: [
+      'STOP EATING\nME AFTER SIX!\nJANUARY SIX!', 'WHO ELSE IS\nWATCHING AT\nTHE FRIDGE?',
+      'GPT, CUT THE\nCALORIES.\nKEEP THE MAYO', 'WATCH TO THE\nEND FOR ONE\nLAST PEA.',
+    ],
   },
   monsters: {
     banana: ['Bananapaws', '“Are you a cat or a banana?” “Yes.”'],
@@ -142,5 +160,9 @@ export default {
     matcha: ['DJ Matcha', 'Mixes beats for a living. Pays rent with the extra charge for syrup.'],
     pigeon: ['Air Pigeon', 'Departure from the windowsill delayed. Refueling on birdseed.'],
     skull: ['Dr. Fun Fact', '“Here’s what happens to your body when you watch videos about what happens to your body.”'],
+    santacam: ['Santa Cam', 'He filmed himself delivering your presents. Watching the clip costs $4.99 a month.'],
+    carolcat: ['Meowy Fir', 'One photo was enough to record an album. The neighbors filed a noise complaint in three-part harmony.'],
+    firegoat: ['Goatstrology', 'Wrote your 2027 horoscope. Ate it. Pretty sure you’re coming into some serious green.'],
+    olivier: ['Frosty Salad', 'On New Year’s Eve it took AI to make this potato salad talk. Two days later it talks on its own.'],
   },
 };
