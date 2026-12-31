@@ -1,6 +1,6 @@
-import { bars } from './hityao.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { holdWeapons, tapWeapons } from './weapons.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { cast } from './cast.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { bars } from './hityao.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { holdWeapons, tapWeapons } from './weapons.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { cast } from './cast.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
 
 export const monsterLives = 3;
 export const countInBeats = 3;

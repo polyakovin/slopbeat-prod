@@ -1,7 +1,7 @@
-import { cast } from './cast.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { creatureFiles, weaponFiles } from './assets.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { weapons, tapWeapons, holdWeapons } from './weapons.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { songs } from './songs.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { cast } from './cast.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { creatureFiles, weaponFiles } from './assets.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { weapons, tapWeapons, holdWeapons } from './weapons.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { songs } from './songs.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
 
 export const catalog = {
   creatures: cast.map(m => m.id),

@@ -1,4 +1,6 @@
-import { asset } from './assets.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { asset } from './assets.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+
+export const defaultVolume = { music: 100, effects: 70 };
 
 // Music playback and input judgement share the same hardware clock.
 const files = { tick: 'hit.wav', smash: 'smash.wav' };
@@ -31,8 +33,8 @@ function mixer(ctx, music, effects) {
 
 export class AudioPlayer {
   constructor() {
-    this.musicVolume = 1;
-    this.effectsVolume = 1;
+    this.musicVolume = defaultVolume.music / 100;
+    this.effectsVolume = defaultVolume.effects / 100;
     this.files = {};
     this.decoding = {};
     this.buffers = {};

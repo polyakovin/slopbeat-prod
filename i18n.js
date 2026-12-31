@@ -1,16 +1,16 @@
-import de from './locales/de.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import en from './locales/en.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import es from './locales/es.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import fr from './locales/fr.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import id from './locales/id.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import it from './locales/it.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import ja from './locales/ja.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import ko from './locales/ko.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import ptBR from './locales/pt-BR.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import ptPT from './locales/pt-PT.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import ru from './locales/ru.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import zhHans from './locales/zh-Hans.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import zhHant from './locales/zh-Hant.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import de from './locales/de.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import en from './locales/en.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import es from './locales/es.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import fr from './locales/fr.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import id from './locales/id.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import it from './locales/it.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import ja from './locales/ja.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import ko from './locales/ko.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import ptBR from './locales/pt-BR.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import ptPT from './locales/pt-PT.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import ru from './locales/ru.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import zhHans from './locales/zh-Hans.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import zhHant from './locales/zh-Hant.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
 
 export const languages = {
   en, de, es, fr, id, it, ru, 'pt-BR': ptBR, 'pt-PT': ptPT, ja, ko,

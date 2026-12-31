@@ -1,14 +1,14 @@
-import { asset, cachedAssets } from './assets.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { beatAt, makeChart, Round } from './rhythm.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { songs } from './songs.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { openMachine, disc } from './machine.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { cast, loadCast, sprite } from './cast.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { loadWeapons } from './weapons.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { languages, selectLanguage } from './i18n.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { AudioPlayer } from './audio.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { Slime } from './slime.js?v=a29f93a0434690269446add81176ae787e6eede3';
-import { Field, scaleCanvas } from './field.js?v=a29f93a0434690269446add81176ae787e6eede3';
+import { asset, cachedAssets } from './assets.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { beatAt, makeChart, Round } from './rhythm.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { songs } from './songs.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { canStart, inventory, lineup, recordsFor, spin } from './rewards.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { openMachine, disc } from './machine.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { cast, loadCast, sprite } from './cast.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { loadWeapons } from './weapons.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { languages, selectLanguage } from './i18n.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { AudioPlayer, defaultVolume } from './audio.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { Slime } from './slime.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
+import { Field, scaleCanvas } from './field.js?v=940f8ded763a2a064afaffc5fb541fcbefec504f';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -137,9 +137,8 @@ function updateMenu({ load = false } = {}) {
 }
 
 function updateSound() {
-  const previous = saved.volume ?? 100;
-  musicVolume.value = saved.muted ? 0 : saved.musicVolume ?? previous;
-  effectsVolume.value = saved.muted ? 0 : saved.effectsVolume ?? previous;
+  musicVolume.value = saved.muted ? 0 : saved.musicVolume ?? saved.volume ?? defaultVolume.music;
+  effectsVolume.value = saved.muted ? 0 : saved.effectsVolume ?? saved.volume ?? defaultVolume.effects;
   applySound();
 }
 
